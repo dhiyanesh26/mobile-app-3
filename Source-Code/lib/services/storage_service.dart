@@ -11,6 +11,8 @@ class StorageService {
   static const _themeModeKey = 'checksafe_theme_mode_v1';
   static const _hasSeenWelcomeKey = 'checksafe_has_seen_welcome_v1';
   static const _userEmailKey = 'checksafe_user_email_v1';
+  static const _userNameKey = 'checksafe_user_name_v1';
+  static const _userPhoneKey = 'checksafe_user_phone_v1';
 
   Future<List<SafetyChecklist>?> loadChecklists() async {
     final prefs = await SharedPreferences.getInstance();
@@ -86,6 +88,27 @@ class StorageService {
     }
   }
 
+  Future<String?> loadUserName() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_userNameKey);
+  }
+
+  Future<String?> loadUserPhone() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_userPhoneKey);
+  }
+
+  Future<void> saveUserProfile({
+    required String name,
+    required String email,
+    required String phone,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_userNameKey, name);
+    await prefs.setString(_userEmailKey, email);
+    await prefs.setString(_userPhoneKey, phone);
+  }
+
   Future<void> clearAll() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_checklistsKey);
@@ -93,5 +116,7 @@ class StorageService {
     await prefs.remove(_themeModeKey);
     await prefs.remove(_hasSeenWelcomeKey);
     await prefs.remove(_userEmailKey);
+    await prefs.remove(_userNameKey);
+    await prefs.remove(_userPhoneKey);
   }
 }

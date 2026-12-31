@@ -19,6 +19,8 @@ class CheckSafeController extends ChangeNotifier {
   CheckFilter _activeFilter = CheckFilter.all;
   bool _hasSeenWelcome = false;
   String? _userEmail;
+  String? _userName;
+  String? _userPhone;
   bool _isLoaded = false;
 
   List<SafetyChecklist> get checklists => List.unmodifiable(_checklists);
@@ -28,6 +30,8 @@ class CheckSafeController extends ChangeNotifier {
   CheckFilter get activeFilter => _activeFilter;
   bool get hasSeenWelcome => _hasSeenWelcome;
   String? get userEmail => _userEmail;
+  String? get userName => _userName;
+  String? get userPhone => _userPhone;
   bool get isLoggedIn => _userEmail != null && _userEmail!.isNotEmpty;
   bool get isLoaded => _isLoaded;
 
@@ -78,6 +82,8 @@ class CheckSafeController extends ChangeNotifier {
       final storedTheme = await _storage.loadThemeMode();
       final storedWelcome = await _storage.loadHasSeenWelcome();
       final storedEmail = await _storage.loadUserEmail();
+      final storedName = await _storage.loadUserName();
+      final storedPhone = await _storage.loadUserPhone();
 
       if (storedLists != null && storedLists.isNotEmpty) {
         _checklists = storedLists;
@@ -93,6 +99,12 @@ class CheckSafeController extends ChangeNotifier {
       }
       if (storedEmail != null && storedEmail.isNotEmpty) {
         _userEmail = storedEmail;
+      }
+      if (storedName != null && storedName.isNotEmpty) {
+        _userName = storedName;
+      }
+      if (storedPhone != null && storedPhone.isNotEmpty) {
+        _userPhone = storedPhone;
       }
     } catch (_) {
       // Keep default in-memory seed data if persistence is unavailable.
@@ -135,6 +147,31 @@ class CheckSafeController extends ChangeNotifier {
     notifyListeners();
     await _persist(() async {
       await _storage.saveUserEmail(normalized);
+      await _storage.saveHasSeenWelcome(true);
+    });
+  }
+
+  Future<void> register({
+    required String name,
+    required String email,
+    required String phone,
+  }) async {
+    final trimmedName = name.trim();
+    final normalizedEmail = email.trim().toLowerCase();
+    final trimmedPhone = phone.trim();
+
+    _userName = trimmedName;
+    _userEmail = normalizedEmail;
+    _userPhone = trimmedPhone;
+    _hasSeenWelcome = true;
+    notifyListeners();
+
+    await _persist(() async {
+      await _storage.saveUserProfile(
+        name: trimmedName,
+        email: normalizedEmail,
+        phone: trimmedPhone,
+      );
       await _storage.saveHasSeenWelcome(true);
     });
   }
@@ -290,6 +327,8 @@ class CheckSafeController extends ChangeNotifier {
     _themeMode = ThemeMode.system;
     _hasSeenWelcome = false;
     _userEmail = null;
+    _userName = null;
+    _userPhone = null;
     notifyListeners();
     await _persist(() => _storage.clearAll());
   }

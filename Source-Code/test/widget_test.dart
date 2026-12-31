@@ -114,6 +114,55 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets('navigates to register, validates fields, and creates account',
+        (tester) async {
+      final controller = CheckSafeController();
+      await tester.pumpWidget(
+        CheckSafeApp(
+          controller: controller,
+          showSplash: false,
+          showWelcome: false,
+          showLogin: true,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Register'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Join CheckSafe'), findsOneWidget);
+      expect(find.text('Full Name'), findsOneWidget);
+      expect(find.text('Email'), findsOneWidget);
+      expect(find.text('Phone Number'), findsOneWidget);
+      expect(find.text('Password'), findsOneWidget);
+      expect(find.text('Confirm Password'), findsOneWidget);
+
+      // Submit mismatched passwords first
+      final fields = find.byType(TextFormField);
+      await tester.enterText(fields.at(0), 'Maya Patel');
+      await tester.enterText(fields.at(1), 'maya@company.com');
+      await tester.enterText(fields.at(2), '+1 555 234 5678');
+      await tester.enterText(fields.at(3), 'safety123');
+      await tester.enterText(fields.at(4), 'mismatch');
+
+      await tester.ensureVisible(find.text('Create Account').last);
+      await tester.tap(find.text('Create Account').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Passwords do not match'), findsOneWidget);
+
+      // Fix confirm password and submit
+      await tester.enterText(fields.at(4), 'safety123');
+      await tester.tap(find.text('Create Account').last);
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpAndSettle();
+
+      expect(controller.isLoggedIn, isTrue);
+      expect(controller.userName, 'Maya Patel');
+      expect(controller.userEmail, 'maya@company.com');
+      expect(controller.userPhone, '+1 555 234 5678');
+      expect(find.text('Safety Readiness'), findsOneWidget);
+    });
   });
 
   group('CheckSafeApp widget shell', () {

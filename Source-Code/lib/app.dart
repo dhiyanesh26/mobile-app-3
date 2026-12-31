@@ -7,6 +7,7 @@ import 'screens/checks_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
+import 'screens/register_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/welcome_screen.dart';
@@ -19,6 +20,7 @@ class CheckSafeApp extends StatefulWidget {
     this.showSplash = true,
     this.showWelcome,
     this.showLogin,
+    this.showRegister = false,
     this.splashDuration = const Duration(milliseconds: 2400),
   });
 
@@ -26,6 +28,7 @@ class CheckSafeApp extends StatefulWidget {
   final bool showSplash;
   final bool? showWelcome;
   final bool? showLogin;
+  final bool showRegister;
   final Duration splashDuration;
 
   @override
@@ -38,6 +41,7 @@ class _CheckSafeAppState extends State<CheckSafeApp> {
   late bool _showSplash;
   late bool _showWelcome;
   late bool _showLogin;
+  late bool _showRegister;
   int _selectedIndex = 0;
 
   @override
@@ -48,6 +52,7 @@ class _CheckSafeAppState extends State<CheckSafeApp> {
     _showSplash = widget.showSplash;
     _showWelcome = widget.showWelcome ?? !_controller.hasSeenWelcome;
     _showLogin = widget.showLogin ?? !_controller.isLoggedIn;
+    _showRegister = widget.showRegister;
     _controller.load();
   }
 
@@ -65,6 +70,7 @@ class _CheckSafeAppState extends State<CheckSafeApp> {
       _showSplash = false;
       _showWelcome = widget.showWelcome ?? !_controller.hasSeenWelcome;
       _showLogin = widget.showLogin ?? !_controller.isLoggedIn;
+      _showRegister = widget.showRegister;
     });
   }
 
@@ -74,6 +80,7 @@ class _CheckSafeAppState extends State<CheckSafeApp> {
     setState(() {
       _showWelcome = false;
       _showLogin = widget.showLogin ?? !_controller.isLoggedIn;
+      _showRegister = false;
     });
   }
 
@@ -83,6 +90,22 @@ class _CheckSafeAppState extends State<CheckSafeApp> {
     setState(() {
       _showWelcome = false;
       _showLogin = false;
+      _showRegister = false;
+      _selectedIndex = 0;
+    });
+  }
+
+  void _handleRegisterSuccess(RegistrationData data) {
+    if (!mounted) return;
+    _controller.register(
+      name: data.name,
+      email: data.email,
+      phone: data.phone,
+    );
+    setState(() {
+      _showWelcome = false;
+      _showLogin = false;
+      _showRegister = false;
       _selectedIndex = 0;
     });
   }
@@ -92,6 +115,7 @@ class _CheckSafeAppState extends State<CheckSafeApp> {
     if (!mounted) return;
     setState(() {
       _showLogin = true;
+      _showRegister = false;
       _selectedIndex = 0;
     });
   }
@@ -124,10 +148,20 @@ class _CheckSafeAppState extends State<CheckSafeApp> {
             key: const ValueKey('welcome'),
             onGetStarted: _handleGetStarted,
           );
+        } else if (_showRegister) {
+          activeScreen = RegisterScreen(
+            key: const ValueKey('register'),
+            onRegisterSuccess: _handleRegisterSuccess,
+            onNavigateToLogin: () => setState(() {
+              _showRegister = false;
+              _showLogin = true;
+            }),
+          );
         } else if (_showLogin) {
           activeScreen = LoginScreen(
             key: const ValueKey('login'),
             onLoginSuccess: _handleLoginSuccess,
+            onNavigateToRegister: () => setState(() => _showRegister = true),
           );
         } else {
           activeScreen = Builder(

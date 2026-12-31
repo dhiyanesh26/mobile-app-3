@@ -7,3 +7,7 @@ git_commit_-m_[RSHIFT]'prompt_2[RSHIFT]'
 git_push
 prompt_3[RSHIFT];_create_a_welci[BACKSPACE]ome_screen_with_tha[BACKSPACE]e_message_[RSHIFT]'your_workspl[BACKSPACE][BACKSPACE][BACKSPACE]place_safety_partner[RSHIFT]'_and_a_get_started_bo[BACKSPACE]utton
 gitt_[BACKSPACE][BACKSPACE]_add_.
+git_commit_-m_[RSHIFT];[BACKSPACE][RSHIFT]'prompt_3[RSHIFT]'
+git_push
+create_a_login_page_with_email_and_password_fields_[BACKSPACE],_login_bh[BACKSPACE]utton,forgot_password_option
+[UP][UP][UP]

@@ -131,8 +131,15 @@ class SettingsScreen extends StatelessWidget {
                 if (controller.userEmail != null) ...[
                   ListTile(
                     leading: Icon(Icons.person_outline_rounded, color: colors.primary),
-                    title: const Text('Signed In'),
-                    subtitle: Text(controller.userEmail!),
+                    title: Text(controller.userName ?? 'Signed In'),
+                    subtitle: Text(
+                      [
+                        controller.userEmail!,
+                        if (controller.userPhone != null &&
+                            controller.userPhone!.isNotEmpty)
+                          controller.userPhone!,
+                      ].join(' • '),
+                    ),
                   ),
                   Divider(height: 1, color: colors.outlineVariant.withValues(alpha: 0.4)),
                 ],

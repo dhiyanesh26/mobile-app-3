@@ -6,9 +6,11 @@ class LoginScreen extends StatefulWidget {
   const LoginScreen({
     super.key,
     required this.onLoginSuccess,
+    this.onNavigateToRegister,
   });
 
   final ValueChanged<String> onLoginSuccess;
+  final VoidCallback? onNavigateToRegister;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -255,7 +257,29 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
 
                       const Spacer(),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 18),
+
+                      if (widget.onNavigateToRegister != null) ...[
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              "Don't have an account?",
+                              style: textTheme.bodyMedium?.copyWith(
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: widget.onNavigateToRegister,
+                              child: const Text(
+                                'Register',
+                                style: TextStyle(fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                      ],
 
                       // Local/offline demo notice pill
                       Center(
