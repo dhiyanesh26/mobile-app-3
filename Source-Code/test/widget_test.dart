@@ -311,5 +311,63 @@ void main() {
 
       expect(controller.logs.length, initialLogs + 1);
     });
+
+    testWidgets('completes workplace inspection questions and saves log',
+        (tester) async {
+      final controller = CheckSafeController();
+      final initialLogs = controller.logs.length;
+
+      await tester.pumpWidget(
+        CheckSafeApp(
+          controller: controller,
+          showSplash: false,
+          showWelcome: false,
+          showLogin: false,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Inspections'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Start Safety Inspection'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Workplace Inspection'), findsOneWidget);
+      expect(find.text('Safety Condition Questions'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField).first, 'Warehouse Bay 2');
+
+      // Answer first question as Safe, second as Hazard
+      await tester.tap(find.text('Safe').first);
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Hazard').at(1));
+      await tester.tap(find.text('Hazard').at(1));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Add hazard note or corrective action...'),
+        findsOneWidget,
+      );
+
+      // Submit incomplete inspection and confirm dialog
+      await tester.tap(find.textContaining('Submit Inspection'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Submit now'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Hazards Recorded'), findsOneWidget);
+      expect(controller.logs.length, initialLogs + 1);
+      expect(
+        controller.logs.first.checklistTitle,
+        'Workplace Inspection — Warehouse Bay 2',
+      );
+    });
   });
 }

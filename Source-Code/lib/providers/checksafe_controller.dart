@@ -308,6 +308,42 @@ class CheckSafeController extends ChangeNotifier {
     return entry;
   }
 
+  Future<CheckLogEntry> recordWorkplaceInspection({
+    required String areaName,
+    required int safeCount,
+    required int hazardCount,
+    required int applicableCount,
+    List<String> notes = const [],
+  }) async {
+    final trimmedArea = areaName.trim();
+    final title = trimmedArea.isEmpty
+        ? 'Workplace Inspection'
+        : 'Workplace Inspection — $trimmedArea';
+
+    final summary = hazardCount == 0
+        ? 'All $applicableCount applicable workplace safety checks passed.'
+        : notes.isNotEmpty
+            ? '$hazardCount hazard(s) reported: ${notes.take(2).join('; ')}'
+            : '$hazardCount hazard(s) identified for corrective action.';
+
+    final entry = CheckLogEntry(
+      id: 'insp-${DateTime.now().microsecondsSinceEpoch}',
+      checklistId: 'workplace-inspection',
+      checklistTitle: title,
+      category: SafetyCategory.workplace,
+      passedCount: safeCount,
+      totalCount: applicableCount,
+      flaggedCount: hazardCount,
+      completedAt: DateTime.now(),
+      summary: summary,
+    );
+
+    _logs = [entry, ..._logs];
+    notifyListeners();
+    await _persist(() => _storage.saveLogs(_logs));
+    return entry;
+  }
+
   Future<CheckLogEntry?> deleteLog(String logId) async {
     final index = _logs.indexWhere((entry) => entry.id == logId);
     if (index == -1) return null;
