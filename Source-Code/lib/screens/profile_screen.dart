@@ -8,10 +8,16 @@ class ProfileScreen extends StatelessWidget {
     super.key,
     required this.controller,
     this.onSignOut,
+    this.onOpenHistory,
+    this.onOpenSettings,
+    this.isTab = false,
   });
 
   final CheckSafeController controller;
   final VoidCallback? onSignOut;
+  final VoidCallback? onOpenHistory;
+  final VoidCallback? onOpenSettings;
+  final bool isTab;
 
   String _initials(String nameOrEmail) {
     final trimmed = nameOrEmail.trim();
@@ -147,12 +153,49 @@ class ProfileScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              if (onOpenHistory != null || onOpenSettings != null) ...[
+                const SizedBox(height: 20),
+                Text(
+                  'Preferences & Logs',
+                  style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 10),
+                Card(
+                  child: Column(
+                    children: [
+                      if (onOpenHistory != null)
+                        ListTile(
+                          leading: Icon(Icons.history_rounded, color: colors.primary),
+                          title: const Text('Verification History'),
+                          subtitle: Text('${controller.logs.length} saved check logs'),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: onOpenHistory,
+                        ),
+                      if (onOpenHistory != null && onOpenSettings != null)
+                        Divider(
+                          height: 1,
+                          color: colors.outlineVariant.withValues(alpha: 0.4),
+                        ),
+                      if (onOpenSettings != null)
+                        ListTile(
+                          leading: Icon(Icons.tune_rounded, color: colors.primary),
+                          title: const Text('Settings & Guide'),
+                          subtitle: const Text('Theme, safety tips & local data'),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: onOpenSettings,
+                        ),
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: 20),
 
               if (onSignOut != null)
                 OutlinedButton.icon(
                   onPressed: () {
-                    Navigator.of(context).pop();
+                    if (!isTab) {
+                      Navigator.of(context).pop();
+                    }
                     onSignOut!();
                   },
                   icon: Icon(Icons.logout_rounded, color: colors.error),

@@ -188,9 +188,21 @@ void main() {
       expect(find.text('Safety Tips'), findsOneWidget);
       expect(find.text('Profile'), findsOneWidget);
       expect(find.text('Home'), findsOneWidget);
-      expect(find.text('Checks'), findsOneWidget);
-      expect(find.text('History'), findsOneWidget);
-      expect(find.text('Settings'), findsOneWidget);
+      expect(find.text('Inspections'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Checklist'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Profile'),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('opens Safety Inspection, Emergency Guide, Safety Tips, and Profile',
@@ -210,7 +222,8 @@ void main() {
       await tester.tap(find.text('Safety Inspection'));
       await tester.pumpAndSettle();
       expect(find.text('Inspection Areas'), findsOneWidget);
-      await tester.pageBack();
+
+      await tester.tap(find.text('Home'));
       await tester.pumpAndSettle();
 
       await tester.ensureVisible(find.text('Emergency Guide'));
@@ -227,13 +240,17 @@ void main() {
       await tester.pageBack();
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.text('Profile'));
-      await tester.tap(find.text('Profile'));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Profile'),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Account Details'), findsOneWidget);
     });
 
-    testWidgets('navigates across tabs cleanly', (tester) async {
+    testWidgets('navigates across bottom navigation tabs cleanly', (tester) async {
       final controller = CheckSafeController();
       await tester.pumpWidget(
         CheckSafeApp(
@@ -245,16 +262,20 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Checks'));
+      final navBar = find.byType(NavigationBar);
+
+      await tester.tap(find.descendant(of: navBar, matching: find.text('Inspections')));
+      await tester.pumpAndSettle();
+      expect(find.text('Inspection Areas'), findsOneWidget);
+
+      await tester.tap(find.descendant(of: navBar, matching: find.text('Checklist')));
       await tester.pumpAndSettle();
       expect(find.text('Safety Checklists'), findsOneWidget);
 
-      await tester.tap(find.text('History'));
+      await tester.tap(find.descendant(of: navBar, matching: find.text('Profile')));
       await tester.pumpAndSettle();
+      expect(find.text('Account Details'), findsOneWidget);
       expect(find.text('Verification History'), findsOneWidget);
-
-      await tester.tap(find.text('Settings'));
-      await tester.pumpAndSettle();
       expect(find.text('Settings & Guide'), findsOneWidget);
     });
 

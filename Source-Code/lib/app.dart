@@ -135,17 +135,6 @@ class _CheckSafeAppState extends State<CheckSafeApp> {
     );
   }
 
-  void _openInspection(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (routeContext) => SafetyInspectionScreen(
-          controller: _controller,
-          onOpenChecklist: (list) => _openChecklist(routeContext, list),
-        ),
-      ),
-    );
-  }
-
   void _openEmergencyGuide(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -162,10 +151,18 @@ class _CheckSafeAppState extends State<CheckSafeApp> {
     );
   }
 
-  void _openProfile(BuildContext context) {
+  void _openHistory(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => ProfileScreen(
+        builder: (_) => HistoryScreen(controller: _controller),
+      ),
+    );
+  }
+
+  void _openSettings(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SettingsScreen(
           controller: _controller,
           onSignOut: _handleSignOut,
         ),
@@ -212,12 +209,17 @@ class _CheckSafeAppState extends State<CheckSafeApp> {
               final destinations = <Widget>[
                 HomeScreen(
                   controller: _controller,
-                  onOpenInspection: () => _openInspection(navigatorContext),
+                  onOpenInspection: () => setState(() => _selectedIndex = 1),
                   onOpenEmergencyGuide: () => _openEmergencyGuide(navigatorContext),
-                  onOpenChecks: () => setState(() => _selectedIndex = 1),
+                  onOpenChecks: () => setState(() => _selectedIndex = 2),
                   onOpenSafetyTips: () => _openSafetyTips(navigatorContext),
-                  onOpenProfile: () => _openProfile(navigatorContext),
-                  onOpenHistory: () => setState(() => _selectedIndex = 2),
+                  onOpenProfile: () => setState(() => _selectedIndex = 3),
+                  onOpenHistory: () => _openHistory(navigatorContext),
+                  onOpenChecklist: (list) =>
+                      _openChecklist(navigatorContext, list),
+                ),
+                SafetyInspectionScreen(
+                  controller: _controller,
                   onOpenChecklist: (list) =>
                       _openChecklist(navigatorContext, list),
                 ),
@@ -226,9 +228,11 @@ class _CheckSafeAppState extends State<CheckSafeApp> {
                   onOpenChecklist: (list) =>
                       _openChecklist(navigatorContext, list),
                 ),
-                HistoryScreen(controller: _controller),
-                SettingsScreen(
+                ProfileScreen(
                   controller: _controller,
+                  isTab: true,
+                  onOpenHistory: () => _openHistory(navigatorContext),
+                  onOpenSettings: () => _openSettings(navigatorContext),
                   onSignOut: _handleSignOut,
                 ),
               ];
@@ -249,19 +253,19 @@ class _CheckSafeAppState extends State<CheckSafeApp> {
                       label: 'Home',
                     ),
                     NavigationDestination(
+                      icon: Icon(Icons.health_and_safety_outlined),
+                      selectedIcon: Icon(Icons.health_and_safety_rounded),
+                      label: 'Inspections',
+                    ),
+                    NavigationDestination(
                       icon: Icon(Icons.checklist_outlined),
                       selectedIcon: Icon(Icons.checklist_rounded),
-                      label: 'Checks',
+                      label: 'Checklist',
                     ),
                     NavigationDestination(
-                      icon: Icon(Icons.history_outlined),
-                      selectedIcon: Icon(Icons.history_rounded),
-                      label: 'History',
-                    ),
-                    NavigationDestination(
-                      icon: Icon(Icons.tune_outlined),
-                      selectedIcon: Icon(Icons.tune_rounded),
-                      label: 'Settings',
+                      icon: Icon(Icons.person_outline_rounded),
+                      selectedIcon: Icon(Icons.person_rounded),
+                      label: 'Profile',
                     ),
                   ],
                 ),
