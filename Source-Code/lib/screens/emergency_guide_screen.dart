@@ -24,58 +24,122 @@ class _EmergencyGuideScreenState extends State<EmergencyGuideScreen> {
     _EmergencyProtocol(
       filterKey: 'Fire',
       title: 'Fire Emergency',
-      subtitle: 'Immediate response when fire or smoke is detected',
+      subtitle: 'Quick steps if you see fire or smoke',
       icon: Icons.local_fire_department_rounded,
       accent: Color(0xFFDC2626),
       steps: [
-        'Activate the nearest fire alarm and loudly alert everyone nearby.',
-        'Call local emergency services and report the exact floor or area.',
-        'For a small, contained fire only, use a rated extinguisher with PASS (Pull, Aim, Squeeze, Sweep).',
-        'Stay low under smoke, close doors behind you, and move to the nearest exit.',
+        _EmergencyStep(
+          action: 'Raise the alarm',
+          detail: 'Pull the nearest fire alarm and shout to warn everyone nearby.',
+        ),
+        _EmergencyStep(
+          action: 'Call emergency services',
+          detail: 'Dial 112 or 911 and share your exact floor and building area.',
+        ),
+        _EmergencyStep(
+          action: 'Use an extinguisher only if safe',
+          detail: 'For a tiny fire, use PASS: Pull pin, Aim low, Squeeze, Sweep.',
+        ),
+        _EmergencyStep(
+          action: 'Stay low and leave',
+          detail: 'Move under smoke, close doors behind you, and exit via stairs.',
+        ),
+        _EmergencyStep(
+          action: 'Go to the assembly point',
+          detail: 'Wait outside at the safe zone until authorities clear the site.',
+        ),
       ],
-      warning: 'Do NOT use elevators or re-enter the building until cleared by fire authorities.',
+      warning: 'Do NOT use elevators or re-enter the building until cleared.',
     ),
     _EmergencyProtocol(
       filterKey: 'Medical',
       title: 'Medical Emergency',
-      subtitle: 'First response for injuries, fainting, or sudden illness',
+      subtitle: 'Simple first response for injury or illness',
       icon: Icons.medical_services_rounded,
       accent: Color(0xFF0284C7),
       steps: [
-        'Check that the scene is safe before approaching the affected person.',
-        'Call emergency services and clearly share your exact site address and room.',
-        'Notify the trained workplace first-aider and retrieve the first-aid kit or AED if available.',
-        'Keep the person calm, monitor breathing, and stay with them until help arrives.',
+        _EmergencyStep(
+          action: 'Check the scene',
+          detail: 'Make sure the area is safe before stepping close to help.',
+        ),
+        _EmergencyStep(
+          action: 'Call for medical help',
+          detail: 'Dial 112 / 911 and clearly state your location and the issue.',
+        ),
+        _EmergencyStep(
+          action: 'Alert the first-aider',
+          detail: 'Send someone for the trained first-aider, first-aid kit, or AED.',
+        ),
+        _EmergencyStep(
+          action: 'Comfort and monitor',
+          detail: 'Keep the person calm, check breathing, and follow dispatcher tips.',
+        ),
+        _EmergencyStep(
+          action: 'Stay until help arrives',
+          detail: 'Keep a clear path so paramedics can reach the person quickly.',
+        ),
       ],
-      warning: 'Do NOT move a seriously injured person unless there is immediate life-threatening danger.',
+      warning: 'Do NOT move a seriously injured person unless danger is immediate.',
     ),
     _EmergencyProtocol(
       filterKey: 'Electrical',
       title: 'Electrical Emergency',
-      subtitle: 'Response for electric shocks, sparks, or exposed live wires',
+      subtitle: 'Safe steps for shocks, sparks, or live wires',
       icon: Icons.bolt_rounded,
       accent: Color(0xFFD97706),
       steps: [
-        'Keep yourself and bystanders at a safe distance from any live source or wet area.',
-        'Turn off the main circuit breaker or power source only if you can reach it safely.',
-        'Cordon off the hazard zone and immediately alert facilities or maintenance.',
-        'Call emergency medical services for any electric shock, burn, or loss of consciousness.',
+        _EmergencyStep(
+          action: 'Stay at a safe distance',
+          detail: 'Keep yourself and others away from live wires and wet floors.',
+        ),
+        _EmergencyStep(
+          action: 'Cut the power safely',
+          detail: 'Turn off the main breaker only if it is dry and safe to reach.',
+        ),
+        _EmergencyStep(
+          action: 'Block off the area',
+          detail: 'Mark the hazard zone so no one accidentally walks near it.',
+        ),
+        _EmergencyStep(
+          action: 'Report the hazard',
+          detail: 'Notify facilities, maintenance, or your site supervisor right away.',
+        ),
+        _EmergencyStep(
+          action: 'Get medical care if shocked',
+          detail: 'Call emergency services for any shock, burn, or fainting.',
+        ),
       ],
-      warning: 'Do NOT touch a person or metal object that may still be in contact with live power.',
+      warning: 'Do NOT touch a person or metal object connected to live power.',
     ),
     _EmergencyProtocol(
       filterKey: 'Evacuation',
       title: 'Evacuation',
-      subtitle: 'Safe exit routes, assembly points, and headcount rules',
+      subtitle: 'Clear steps to exit the building safely',
       icon: Icons.exit_to_app_rounded,
       accent: Color(0xFF0F766E),
       steps: [
-        'Stop work immediately when an evacuation alarm or announcement sounds.',
-        'Follow illuminated EXIT signs and use the closest safe stairwell to exit calmly.',
-        'Assist visitors or colleagues who need mobility support along the way.',
-        'Gather at the designated assembly point and check in with your safety warden for headcount.',
+        _EmergencyStep(
+          action: 'Stop work immediately',
+          detail: 'When the alarm sounds, pause your task and stay calm.',
+        ),
+        _EmergencyStep(
+          action: 'Follow EXIT signs',
+          detail: 'Walk briskly to the nearest marked exit and use the stairs.',
+        ),
+        _EmergencyStep(
+          action: 'Help others nearby',
+          detail: 'Guide visitors or coworkers who need assistance moving safely.',
+        ),
+        _EmergencyStep(
+          action: 'Meet at the muster point',
+          detail: 'Head directly to the outdoor assembly area away from exits.',
+        ),
+        _EmergencyStep(
+          action: 'Complete headcount',
+          detail: 'Check in with your safety warden and wait for the all-clear.',
+        ),
       ],
-      warning: 'Do NOT stop to gather personal belongings or return inside before the official all-clear.',
+      warning: 'Do NOT stop for belongings or go back inside until told it is safe.',
     ),
   ];
 
@@ -140,7 +204,7 @@ class _EmergencyGuideScreenState extends State<EmergencyGuideScreen> {
                       ),
                       SizedBox(height: 3),
                       Text(
-                        'Prioritize personal safety first, call your local emergency number (112 / 911), and alert your site supervisor.',
+                        'Stay calm, follow the step-by-step instructions below, and call 112 / 911 immediately.',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 12.5,
@@ -229,21 +293,28 @@ class _EmergencyGuideScreenState extends State<EmergencyGuideScreen> {
           const SizedBox(height: 16),
 
           Text(
-            'Response Protocols',
+            'Step-by-Step Instructions',
             style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 10),
           for (final protocol in visibleGuides) ...[
-            _ProtocolCard(
-              protocol: protocol,
-              initiallyExpanded: _selectedFilter != 'All',
-            ),
-            const SizedBox(height: 12),
+            _ProtocolCard(protocol: protocol),
+            const SizedBox(height: 14),
           ],
         ],
       ),
     );
   }
+}
+
+class _EmergencyStep {
+  const _EmergencyStep({
+    required this.action,
+    required this.detail,
+  });
+
+  final String action;
+  final String detail;
 }
 
 class _EmergencyProtocol {
@@ -262,18 +333,14 @@ class _EmergencyProtocol {
   final String subtitle;
   final IconData icon;
   final Color accent;
-  final List<String> steps;
+  final List<_EmergencyStep> steps;
   final String warning;
 }
 
 class _ProtocolCard extends StatelessWidget {
-  const _ProtocolCard({
-    required this.protocol,
-    this.initiallyExpanded = false,
-  });
+  const _ProtocolCard({required this.protocol});
 
   final _EmergencyProtocol protocol;
-  final bool initiallyExpanded;
 
   @override
   Widget build(BuildContext context) {
@@ -282,100 +349,204 @@ class _ProtocolCard extends StatelessWidget {
 
     return Card(
       clipBehavior: Clip.antiAlias,
-      child: Theme(
-        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-        child: ExpansionTile(
-          key: ValueKey('${protocol.filterKey}-$initiallyExpanded'),
-          initiallyExpanded: initiallyExpanded,
-          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          leading: Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: protocol.accent.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Icon(protocol.icon, color: protocol.accent, size: 24),
-          ),
-          title: Text(
-            protocol.title,
-            style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          subtitle: Text(
-            protocol.subtitle,
-            style: textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
-          ),
-          children: [
-            for (int i = 0; i < protocol.steps.length; i++) ...[
-              Padding(
-                padding: const EdgeInsets.only(top: 10),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 24,
-                      height: 24,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: protocol.accent.withValues(alpha: 0.14),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Text(
-                        '${i + 1}',
-                        style: TextStyle(
-                          color: protocol.accent,
-                          fontSize: 12,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Tinted category header strip
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            color: protocol.accent.withValues(alpha: 0.10),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: protocol.accent,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Icon(protocol.icon, color: Colors.white, size: 24),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        protocol.title,
+                        style: textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w800,
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        protocol.steps[i],
-                        style: textTheme.bodyMedium?.copyWith(height: 1.42),
+                      const SizedBox(height: 2),
+                      Text(
+                        protocol.subtitle,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
                       ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: protocol.accent.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    '${protocol.steps.length} steps',
+                    style: TextStyle(
+                      color: protocol.accent,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
                     ),
-                  ],
+                  ),
                 ),
-              ),
-            ],
-            const SizedBox(height: 14),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppTheme.criticalRed.withValues(alpha: 0.09),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: AppTheme.criticalRed.withValues(alpha: 0.25),
+              ],
+            ),
+          ),
+
+          // Always-visible numbered step-by-step timeline
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (int i = 0; i < protocol.steps.length; i++)
+                  _StepTimelineRow(
+                    stepNumber: i + 1,
+                    isLast: i == protocol.steps.length - 1,
+                    accent: protocol.accent,
+                    step: protocol.steps[i],
+                  ),
+                const SizedBox(height: 6),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppTheme.criticalRed.withValues(alpha: 0.09),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppTheme.criticalRed.withValues(alpha: 0.25),
+                    ),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(
+                        Icons.block_rounded,
+                        size: 18,
+                        color: AppTheme.criticalRed,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          protocol.warning,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: AppTheme.criticalRed,
+                            fontWeight: FontWeight.w700,
+                            height: 1.38,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              child: Row(
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StepTimelineRow extends StatelessWidget {
+  const _StepTimelineRow({
+    required this.stepNumber,
+    required this.isLast,
+    required this.accent,
+    required this.step,
+  });
+
+  final int stepNumber;
+  final bool isLast;
+  final Color accent;
+  final _EmergencyStep step;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 28,
+            child: Column(
+              children: [
+                Container(
+                  width: 26,
+                  height: 26,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.14),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: accent.withValues(alpha: 0.45)),
+                  ),
+                  child: Text(
+                    '$stepNumber',
+                    style: TextStyle(
+                      color: accent,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                if (!isLast)
+                  Expanded(
+                    child: Container(
+                      width: 2,
+                      margin: const EdgeInsets.symmetric(vertical: 4),
+                      color: accent.withValues(alpha: 0.22),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: isLast ? 8 : 14),
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
-                    Icons.block_rounded,
-                    size: 18,
-                    color: AppTheme.criticalRed,
+                  Text(
+                    step.action,
+                    style: textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      height: 1.25,
+                    ),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      protocol.warning,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: AppTheme.criticalRed,
-                        fontWeight: FontWeight.w700,
-                        height: 1.38,
-                      ),
+                  const SizedBox(height: 2),
+                  Text(
+                    step.detail,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                      height: 1.38,
                     ),
                   ),
                 ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

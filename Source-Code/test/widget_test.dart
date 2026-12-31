@@ -268,12 +268,18 @@ void main() {
       await tester.ensureVisible(find.text('Emergency Guide'));
       await tester.tap(find.text('Emergency Guide'));
       await tester.pumpAndSettle();
-      expect(find.text('Response Protocols'), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('Evacuation'), 200);
+      expect(find.text('Step-by-Step Instructions'), findsOneWidget);
       expect(find.text('Fire Emergency'), findsOneWidget);
+      expect(find.text('Raise the alarm'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Medical Emergency'), 250);
       expect(find.text('Medical Emergency'), findsOneWidget);
+      expect(find.text('Check the scene'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Electrical Emergency'), 250);
       expect(find.text('Electrical Emergency'), findsOneWidget);
+      expect(find.text('Stay at a safe distance'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Complete headcount'), 250);
       expect(find.text('Evacuation'), findsWidgets);
+      expect(find.text('Stop work immediately'), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
 
