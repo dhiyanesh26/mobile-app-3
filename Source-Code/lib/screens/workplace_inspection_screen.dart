@@ -249,6 +249,8 @@ class _WorkplaceInspectionScreenState extends State<WorkplaceInspectionScreen> {
       ? 0
       : _answeredCount / _visibleQuestions.length;
 
+  int get _completionPercent => (_progress * 100).round();
+
   void _resetForm() {
     setState(() {
       _areaController.clear();
@@ -434,155 +436,221 @@ class _WorkplaceInspectionScreenState extends State<WorkplaceInspectionScreen> {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 104),
+      body: Column(
         children: [
-          // Live progress summary card
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: statusColor.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Icon(
-                          _selectedCategory?.icon ??
-                              Icons.health_and_safety_rounded,
-                          color: statusColor,
-                          size: 24,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '$_answeredCount of ${visible.length} answered',
-                              style: textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            Text(
-                              '$_yesCount yes • $_noCount no • $_naCount not applicable',
-                              style: textTheme.bodySmall?.copyWith(
-                                color: colors.onSurfaceVariant,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Text(
-                        _applicableCount == 0 ? '--' : '$_scorePercent%',
-                        style: textTheme.headlineSmall?.copyWith(
-                          color: statusColor,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(999),
-                    child: LinearProgressIndicator(
-                      value: _progress,
-                      minHeight: 8,
-                      backgroundColor: colors.surfaceContainerHighest,
-                      valueColor: AlwaysStoppedAnimation<Color>(statusColor),
-                    ),
-                  ),
-                ],
+          // Always-visible pinned inspection completion progress bar
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
+            decoration: BoxDecoration(
+              color: Theme.of(context).scaffoldBackgroundColor,
+              border: Border(
+                bottom: BorderSide(
+                  color: colors.outlineVariant.withValues(alpha: 0.4),
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 14),
-
-          // Category filter chips
-          SizedBox(
-            height: 42,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: FilterChip(
-                    label: const Text('All'),
-                    selected: _selectedCategory == null,
-                    showCheckmark: false,
-                    onSelected: (_) => setState(() => _selectedCategory = null),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(999),
+                Row(
+                  children: [
+                    Text(
+                      'Inspection Progress',
+                      style: textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                  ),
+                    const Spacer(),
+                    Text(
+                      '$_completionPercent% completed',
+                      style: textTheme.labelLarge?.copyWith(
+                        color: statusColor,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
                 ),
-                for (final category in InspectionCategory.values)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: FilterChip(
-                      avatar: Icon(
-                        category.icon,
-                        size: 16,
-                        color: _selectedCategory == category
-                            ? category.color
-                            : colors.onSurfaceVariant,
+                const SizedBox(height: 8),
+                TweenAnimationBuilder<double>(
+                  tween: Tween<double>(end: _progress),
+                  duration: const Duration(milliseconds: 280),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, value, _) {
+                    return ClipRRect(
+                      borderRadius: BorderRadius.circular(999),
+                      child: LinearProgressIndicator(
+                        value: value,
+                        minHeight: 10,
+                        backgroundColor: colors.surfaceContainerHighest,
+                        valueColor: AlwaysStoppedAnimation<Color>(statusColor),
                       ),
-                      label: Text(category.label),
-                      selected: _selectedCategory == category,
-                      showCheckmark: false,
-                      selectedColor: category.color.withValues(alpha: 0.16),
-                      onSelected: (_) =>
-                          setState(() => _selectedCategory = category),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(999),
+                    );
+                  },
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Text(
+                      '$_answeredCount of ${visible.length} answered',
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                  ),
+                    const Spacer(),
+                    Text(
+                      '$_yesCount yes • $_noCount no • $_naCount not applicable',
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
-          const SizedBox(height: 14),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 104),
+              children: [
+                // Live compliance score summary card
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: statusColor.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Icon(
+                            _selectedCategory?.icon ??
+                                Icons.health_and_safety_rounded,
+                            color: statusColor,
+                            size: 24,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Compliance Score',
+                                style: textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              Text(
+                                _applicableCount == 0
+                                    ? 'Answer Yes or No to calculate score'
+                                    : '$_yesCount of $_applicableCount applicable checks passed',
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: colors.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Text(
+                          _applicableCount == 0 ? '--' : '$_scorePercent%',
+                          style: textTheme.headlineSmall?.copyWith(
+                            color: statusColor,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
 
-          // Optional workplace area/location input
-          TextField(
-            controller: _areaController,
-            textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(
-              labelText: 'Work area / location (optional)',
-              hintText: 'e.g. Warehouse Bay 2, Floor 3 Office',
-              prefixIcon: Icon(Icons.location_on_outlined),
+                // Category filter chips
+                SizedBox(
+                  height: 42,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: FilterChip(
+                          label: const Text('All'),
+                          selected: _selectedCategory == null,
+                          showCheckmark: false,
+                          onSelected: (_) =>
+                              setState(() => _selectedCategory = null),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                        ),
+                      ),
+                      for (final category in InspectionCategory.values)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: FilterChip(
+                            avatar: Icon(
+                              category.icon,
+                              size: 16,
+                              color: _selectedCategory == category
+                                  ? category.color
+                                  : colors.onSurfaceVariant,
+                            ),
+                            label: Text(category.label),
+                            selected: _selectedCategory == category,
+                            showCheckmark: false,
+                            selectedColor:
+                                category.color.withValues(alpha: 0.16),
+                            onSelected: (_) =>
+                                setState(() => _selectedCategory = category),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+
+                // Optional workplace area/location input
+                TextField(
+                  controller: _areaController,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: const InputDecoration(
+                    labelText: 'Work area / location (optional)',
+                    hintText: 'e.g. Warehouse Bay 2, Floor 3 Office',
+                    prefixIcon: Icon(Icons.location_on_outlined),
+                  ),
+                ),
+                const SizedBox(height: 20),
+
+                Text(
+                  'Safety Condition Questions',
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 10),
+
+                for (int i = 0; i < visible.length; i++) ...[
+                  _QuestionCard(
+                    index: i + 1,
+                    question: visible[i],
+                    selectedAnswer: _answers[visible[i].id],
+                    noteController: _noteControllers[visible[i].id]!,
+                    onAnswerChanged: (answer) => setState(() {
+                      _answers[visible[i].id] = answer;
+                    }),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+              ],
             ),
           ),
-          const SizedBox(height: 20),
-
-          Text(
-            'Safety Condition Questions',
-            style: textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 10),
-
-          for (int i = 0; i < visible.length; i++) ...[
-            _QuestionCard(
-              index: i + 1,
-              question: visible[i],
-              selectedAnswer: _answers[visible[i].id],
-              noteController: _noteControllers[visible[i].id]!,
-              onAnswerChanged: (answer) => setState(() {
-                _answers[visible[i].id] = answer;
-              }),
-            ),
-            const SizedBox(height: 12),
-          ],
         ],
       ),
       bottomNavigationBar: SafeArea(

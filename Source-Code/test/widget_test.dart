@@ -357,6 +357,10 @@ void main() {
 
       await tester.enterText(find.byType(TextField).first, 'Warehouse Bay 2');
 
+      // Verify pinned inspection progress bar starts at 0%
+      expect(find.text('Inspection Progress'), findsOneWidget);
+      expect(find.text('0% completed'), findsOneWidget);
+
       // Verify Yes, No, and Not Applicable options are rendered
       expect(find.text('Yes'), findsWidgets);
       expect(find.text('No'), findsWidgets);
@@ -365,10 +369,12 @@ void main() {
       // Answer first question as Yes, second as No
       await tester.tap(find.text('Yes').first);
       await tester.pumpAndSettle();
+      expect(find.text('10% completed'), findsOneWidget);
 
       await tester.ensureVisible(find.text('No').at(1));
       await tester.tap(find.text('No').at(1));
       await tester.pumpAndSettle();
+      expect(find.text('20% completed'), findsOneWidget);
 
       expect(
         find.text('Add hazard note or corrective action...'),
