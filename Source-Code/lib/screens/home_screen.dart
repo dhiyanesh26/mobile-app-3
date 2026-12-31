@@ -7,7 +7,6 @@ import '../utils/format_utils.dart';
 import '../widgets/checklist_card.dart';
 import '../widgets/checksafe_logo.dart';
 import '../widgets/safety_score_card.dart';
-import '../widgets/stat_tile.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
@@ -141,33 +140,30 @@ class HomeScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
 
-          // Quick summary KPI row
+          // Prominent totals: Completed Inspections & Pending Safety Actions
           Row(
             children: [
               Expanded(
-                child: StatTile(
-                  icon: Icons.check_circle_rounded,
-                  label: 'Verified',
-                  value: '${controller.completedItemsCount}',
+                child: _SummaryMetricCard(
+                  icon: Icons.verified_rounded,
+                  label: 'Completed Inspections',
+                  value: '${controller.completedInspectionsCount}',
+                  subtitle: 'All-clear saved runs',
                   accentColor: AppTheme.safeGreen,
+                  onTap: onOpenHistory,
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
               Expanded(
-                child: StatTile(
-                  icon: Icons.pending_actions_rounded,
-                  label: 'Pending',
-                  value: '${controller.pendingItemsCount}',
-                  accentColor: AppTheme.secondaryAccent,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: StatTile(
-                  icon: Icons.flag_rounded,
-                  label: 'Flagged',
-                  value: '${controller.flaggedItemsCount}',
+                child: _SummaryMetricCard(
+                  icon: Icons.assignment_late_rounded,
+                  label: 'Pending Safety Actions',
+                  value: '${controller.pendingSafetyActionsCount}',
+                  subtitle: controller.flaggedItemsCount > 0
+                      ? '${controller.flaggedItemsCount} flagged for review'
+                      : 'Items left to verify',
                   accentColor: AppTheme.warningAmber,
+                  onTap: onOpenInspection,
                 ),
               ),
             ],
@@ -337,6 +333,92 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _SummaryMetricCard extends StatelessWidget {
+  const _SummaryMetricCard({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.subtitle,
+    required this.accentColor,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final String subtitle;
+  final Color accentColor;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: accentColor.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(icon, size: 22, color: accentColor),
+                  ),
+                  const Spacer(),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 18,
+                    color: colors.onSurfaceVariant.withValues(alpha: 0.7),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                value,
+                style: textTheme.headlineMedium?.copyWith(
+                  color: accentColor,
+                  fontWeight: FontWeight.w800,
+                  height: 1.0,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  height: 1.2,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -182,6 +182,10 @@ void main() {
 
       expect(find.text('CheckSafe'), findsOneWidget);
       expect(find.text('Safety Readiness'), findsOneWidget);
+      expect(find.text('Completed Inspections'), findsOneWidget);
+      expect(find.text('Pending Safety Actions'), findsOneWidget);
+      expect(find.text('${controller.completedInspectionsCount}'), findsOneWidget);
+      expect(find.text('${controller.pendingSafetyActionsCount}'), findsOneWidget);
       expect(find.text('Safety Inspection'), findsOneWidget);
       expect(find.text('Emergency Guide'), findsOneWidget);
       expect(find.text('Checklist'), findsOneWidget);

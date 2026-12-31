@@ -63,6 +63,13 @@ class CheckSafeController extends ChangeNotifier {
   int get flaggedItemsCount =>
       _checklists.fold<int>(0, (sum, list) => sum + list.flaggedCount);
 
+  /// Total all-clear inspection runs saved in verification history.
+  int get completedInspectionsCount =>
+      _logs.where((entry) => entry.isAllClear).length;
+
+  /// Total unresolved checklist items (unchecked or flagged) needing action.
+  int get pendingSafetyActionsCount => pendingItemsCount;
+
   int get overallScorePercent {
     if (totalItemsCount == 0) return 0;
     return ((completedItemsCount / totalItemsCount) * 100).round();
