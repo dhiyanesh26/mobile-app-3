@@ -506,10 +506,20 @@ void main() {
         ),
         findsOneWidget,
       );
+      expect(find.text('View Action Plan'), findsOneWidget);
       expect(controller.logs.length, initialLogs + 1);
       expect(
         controller.logs.first.checklistTitle,
         'Workplace Inspection — Warehouse Bay 2',
+      );
+      expect(
+        controller.checklists.first.title,
+        'Action Plan — Warehouse Bay 2',
+      );
+      expect(controller.checklists.first.items.first.isFlagged, isTrue);
+      expect(
+        controller.checklists.first.items.first.title,
+        startsWith('[Failed]'),
       );
     });
   });

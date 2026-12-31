@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/safety_models.dart';
 import '../providers/checksafe_controller.dart';
 import '../theme/app_theme.dart';
+import 'checklist_detail_screen.dart';
 
 enum InspectionAnswer {
   yes,
@@ -328,12 +329,29 @@ class _WorkplaceInspectionScreenState extends State<WorkplaceInspectionScreen> {
     }
 
     final hazardNotes = <String>[];
+    final followUpActions =
+        <({String title, String note, bool isHighPriority})>[];
+
     for (final q in questions) {
-      if (_answers[q.id] == InspectionAnswer.no) {
+      final answer = _answers[q.id];
+      if (answer == InspectionAnswer.no) {
         final note = _noteControllers[q.id]?.text.trim() ?? '';
         hazardNotes.add(
           note.isNotEmpty ? '${q.category.label}: $note' : q.question,
         );
+        followUpActions.add((
+          title: '[Failed] ${q.question}',
+          note: note.isNotEmpty
+              ? '${q.category.label} • $note'
+              : '${q.category.label} • ${q.guidance}',
+          isHighPriority: true,
+        ));
+      } else if (answer == null) {
+        followUpActions.add((
+          title: '[Missing] ${q.question}',
+          note: '${q.category.label} • Not verified during inspection',
+          isHighPriority: false,
+        ));
       }
     }
 
@@ -351,6 +369,11 @@ class _WorkplaceInspectionScreenState extends State<WorkplaceInspectionScreen> {
       hazardCount: _noCount,
       applicableCount: _applicableCount,
       notes: hazardNotes,
+    );
+
+    final generatedChecklist = await widget.controller.generateFollowUpChecklist(
+      areaName: combinedArea,
+      actions: followUpActions,
     );
 
     if (!mounted) return;
@@ -409,6 +432,36 @@ class _WorkplaceInspectionScreenState extends State<WorkplaceInspectionScreen> {
                       color: colors.onSurfaceVariant,
                     ),
               ),
+              if (generatedChecklist != null) ...[
+                const SizedBox(height: 12),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: colors.primaryContainer.withValues(alpha: 0.6),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.playlist_add_check_rounded,
+                        size: 20,
+                        color: colors.primary,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Prioritized checklist created (${generatedChecklist.totalCount} actions)',
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                color: colors.onPrimaryContainer,
+                                fontWeight: FontWeight.w700,
+                              ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: 16),
               Row(
                 children: [
@@ -449,13 +502,29 @@ class _WorkplaceInspectionScreenState extends State<WorkplaceInspectionScreen> {
             ],
           ),
           actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-                _resetForm();
-              },
-              child: const Text('New inspection'),
-            ),
+            if (generatedChecklist != null)
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  Navigator.of(this.context).pushReplacement(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ChecklistDetailScreen(
+                        controller: widget.controller,
+                        checklistId: generatedChecklist.id,
+                      ),
+                    ),
+                  );
+                },
+                child: const Text('View Action Plan'),
+              )
+            else
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  _resetForm();
+                },
+                child: const Text('New inspection'),
+              ),
             FilledButton(
               onPressed: () {
                 Navigator.of(context).pop();
