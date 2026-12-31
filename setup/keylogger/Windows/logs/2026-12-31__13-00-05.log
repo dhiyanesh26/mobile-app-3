@@ -8,3 +8,7 @@ provide_yes,no,and_not_application[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]bl
 [UP][UP][UP]
 display_a_progress_bar_sg[BACKSPACE]hoe[BACKSPACE]wing__how_much_of_the_safety_inspection_has_been_completed
 [UP][UP][UP]
+[UP][UP][UP][LEFT][BACKSPACE][BACKSPACE]14[RIGHT]
+[UP][UP][UP]
+show_the_inspection_result_with_safe_,needs_attention_[BACKSPACE],_and_critical_status_labels_based_on_answers
+[UP][UP][UP]

@@ -2,69 +2,80 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 
-class EmergencyGuideScreen extends StatelessWidget {
+class EmergencyGuideScreen extends StatefulWidget {
   const EmergencyGuideScreen({super.key});
+
+  @override
+  State<EmergencyGuideScreen> createState() => _EmergencyGuideScreenState();
+}
+
+class _EmergencyGuideScreenState extends State<EmergencyGuideScreen> {
+  String _selectedFilter = 'All';
+
+  static const _filters = [
+    'All',
+    'Fire',
+    'Medical',
+    'Electrical',
+    'Evacuation',
+  ];
 
   static const _guides = [
     _EmergencyProtocol(
-      title: 'Fire & Evacuation',
-      subtitle: 'Immediate steps when fire or smoke is detected',
+      filterKey: 'Fire',
+      title: 'Fire Emergency',
+      subtitle: 'Immediate response when fire or smoke is detected',
       icon: Icons.local_fire_department_rounded,
       accent: Color(0xFFDC2626),
       steps: [
-        'Pull the nearest fire alarm and alert people around you.',
-        'Evacuate via the closest safe stairwell—never use elevators.',
-        'Stay low if smoke is present and close doors behind you.',
-        'Assemble at the designated muster point and wait for clearance.',
+        'Activate the nearest fire alarm and loudly alert everyone nearby.',
+        'Call local emergency services and report the exact floor or area.',
+        'For a small, contained fire only, use a rated extinguisher with PASS (Pull, Aim, Squeeze, Sweep).',
+        'Stay low under smoke, close doors behind you, and move to the nearest exit.',
       ],
+      warning: 'Do NOT use elevators or re-enter the building until cleared by fire authorities.',
     ),
     _EmergencyProtocol(
+      filterKey: 'Medical',
       title: 'Medical Emergency',
-      subtitle: 'First response for injury or sudden illness',
+      subtitle: 'First response for injuries, fainting, or sudden illness',
       icon: Icons.medical_services_rounded,
       accent: Color(0xFF0284C7),
       steps: [
-        'Ensure the surrounding area is safe before approaching.',
-        'Call emergency services and share the exact site location.',
-        'Notify the trained workplace first-aider on duty.',
-        'Stay calm, reassure the person, and apply only trained first aid.',
+        'Check that the scene is safe before approaching the affected person.',
+        'Call emergency services and clearly share your exact site address and room.',
+        'Notify the trained workplace first-aider and retrieve the first-aid kit or AED if available.',
+        'Keep the person calm, monitor breathing, and stay with them until help arrives.',
       ],
+      warning: 'Do NOT move a seriously injured person unless there is immediate life-threatening danger.',
     ),
     _EmergencyProtocol(
-      title: 'Electrical Hazard',
-      subtitle: 'Handling shocks, sparks, or exposed wiring',
+      filterKey: 'Electrical',
+      title: 'Electrical Emergency',
+      subtitle: 'Response for electric shocks, sparks, or exposed live wires',
       icon: Icons.bolt_rounded,
       accent: Color(0xFFD97706),
       steps: [
-        'Do NOT touch a person or equipment still connected to live power.',
-        'Switch off the main breaker or disconnect the power source safely.',
-        'Cordon off the area and keep bystanders clear.',
-        'Report to facilities/maintenance and seek medical evaluation.',
+        'Keep yourself and bystanders at a safe distance from any live source or wet area.',
+        'Turn off the main circuit breaker or power source only if you can reach it safely.',
+        'Cordon off the hazard zone and immediately alert facilities or maintenance.',
+        'Call emergency medical services for any electric shock, burn, or loss of consciousness.',
       ],
+      warning: 'Do NOT touch a person or metal object that may still be in contact with live power.',
     ),
     _EmergencyProtocol(
-      title: 'Chemical Spill',
-      subtitle: 'Containment and safe evacuation procedure',
-      icon: Icons.science_rounded,
-      accent: Color(0xFF7C3AED),
-      steps: [
-        'Alert nearby workers and evacuate the immediate spill zone.',
-        'Avoid breathing fumes and never wipe unknown chemicals bare-handed.',
-        'Consult the Safety Data Sheet (SDS) before taking action.',
-        'Use the spill kit only if trained and wearing proper PPE.',
-      ],
-    ),
-    _EmergencyProtocol(
-      title: 'Earthquake / Shelter',
-      subtitle: 'Drop, Cover, and Hold On protocol',
-      icon: Icons.public_rounded,
+      filterKey: 'Evacuation',
+      title: 'Evacuation',
+      subtitle: 'Safe exit routes, assembly points, and headcount rules',
+      icon: Icons.exit_to_app_rounded,
       accent: Color(0xFF0F766E),
       steps: [
-        'Drop to your hands and knees before shaking knocks you down.',
-        'Take cover under a sturdy desk away from glass or shelves.',
-        'Hold on until shaking stops completely.',
-        'Evacuate carefully afterward and watch for falling debris.',
+        'Stop work immediately when an evacuation alarm or announcement sounds.',
+        'Follow illuminated EXIT signs and use the closest safe stairwell to exit calmly.',
+        'Assist visitors or colleagues who need mobility support along the way.',
+        'Gather at the designated assembly point and check in with your safety warden for headcount.',
       ],
+      warning: 'Do NOT stop to gather personal belongings or return inside before the official all-clear.',
     ),
   ];
 
@@ -72,6 +83,9 @@ class EmergencyGuideScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final visibleGuides = _selectedFilter == 'All'
+        ? _guides
+        : _guides.where((g) => g.filterKey == _selectedFilter).toList();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Emergency Guide')),
@@ -88,6 +102,13 @@ class EmergencyGuideScreen extends StatelessWidget {
                 end: Alignment.bottomRight,
               ),
               borderRadius: BorderRadius.circular(22),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFFDC2626).withValues(alpha: 0.24),
+                  blurRadius: 16,
+                  offset: const Offset(0, 8),
+                ),
+              ],
             ),
             child: Row(
               children: [
@@ -119,7 +140,7 @@ class EmergencyGuideScreen extends StatelessWidget {
                       ),
                       SizedBox(height: 3),
                       Text(
-                        'Move to safety first, then call your local emergency number (e.g., 112 / 911) and notify your supervisor.',
+                        'Prioritize personal safety first, call your local emergency number (112 / 911), and alert your site supervisor.',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 12.5,
@@ -132,7 +153,7 @@ class EmergencyGuideScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
 
           // Quick reference contact summary
           Card(
@@ -182,16 +203,42 @@ class EmergencyGuideScreen extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
+
+          // Quick filter chips for urgent access
+          SizedBox(
+            height: 42,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: _filters.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              itemBuilder: (context, index) {
+                final filter = _filters[index];
+                return FilterChip(
+                  label: Text(filter),
+                  selected: _selectedFilter == filter,
+                  showCheckmark: false,
+                  onSelected: (_) => setState(() => _selectedFilter = filter),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 16),
 
           Text(
             'Response Protocols',
             style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 10),
-          for (final protocol in _guides) ...[
-            _ProtocolCard(protocol: protocol),
-            const SizedBox(height: 10),
+          for (final protocol in visibleGuides) ...[
+            _ProtocolCard(
+              protocol: protocol,
+              initiallyExpanded: _selectedFilter != 'All',
+            ),
+            const SizedBox(height: 12),
           ],
         ],
       ),
@@ -201,24 +248,32 @@ class EmergencyGuideScreen extends StatelessWidget {
 
 class _EmergencyProtocol {
   const _EmergencyProtocol({
+    required this.filterKey,
     required this.title,
     required this.subtitle,
     required this.icon,
     required this.accent,
     required this.steps,
+    required this.warning,
   });
 
+  final String filterKey;
   final String title;
   final String subtitle;
   final IconData icon;
   final Color accent;
   final List<String> steps;
+  final String warning;
 }
 
 class _ProtocolCard extends StatelessWidget {
-  const _ProtocolCard({required this.protocol});
+  const _ProtocolCard({
+    required this.protocol,
+    this.initiallyExpanded = false,
+  });
 
   final _EmergencyProtocol protocol;
+  final bool initiallyExpanded;
 
   @override
   Widget build(BuildContext context) {
@@ -230,20 +285,22 @@ class _ProtocolCard extends StatelessWidget {
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
-          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          key: ValueKey('${protocol.filterKey}-$initiallyExpanded'),
+          initiallyExpanded: initiallyExpanded,
+          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           leading: Container(
-            width: 42,
-            height: 42,
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
               color: protocol.accent.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(13),
+              borderRadius: BorderRadius.circular(14),
             ),
-            child: Icon(protocol.icon, color: protocol.accent, size: 22),
+            child: Icon(protocol.icon, color: protocol.accent, size: 24),
           ),
           title: Text(
             protocol.title,
-            style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+            style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           subtitle: Text(
             protocol.subtitle,
@@ -252,13 +309,13 @@ class _ProtocolCard extends StatelessWidget {
           children: [
             for (int i = 0; i < protocol.steps.length; i++) ...[
               Padding(
-                padding: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.only(top: 10),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
-                      width: 22,
-                      height: 22,
+                      width: 24,
+                      height: 24,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: protocol.accent.withValues(alpha: 0.14),
@@ -277,13 +334,46 @@ class _ProtocolCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         protocol.steps[i],
-                        style: textTheme.bodyMedium?.copyWith(height: 1.4),
+                        style: textTheme.bodyMedium?.copyWith(height: 1.42),
                       ),
                     ),
                   ],
                 ),
               ),
             ],
+            const SizedBox(height: 14),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppTheme.criticalRed.withValues(alpha: 0.09),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: AppTheme.criticalRed.withValues(alpha: 0.25),
+                ),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(
+                    Icons.block_rounded,
+                    size: 18,
+                    color: AppTheme.criticalRed,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      protocol.warning,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: AppTheme.criticalRed,
+                        fontWeight: FontWeight.w700,
+                        height: 1.38,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),

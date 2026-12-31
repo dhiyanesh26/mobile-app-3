@@ -203,7 +203,7 @@ class HomeScreen extends StatelessWidget {
                   watermarkIcon: Icons.local_fire_department_outlined,
                   title: 'Emergency Guide',
                   subtitle: 'Offline action steps',
-                  badgeLabel: '5 protocols',
+                  badgeLabel: '4 guides',
                   gradientColors: isDark
                       ? const [Color(0xFF991B1B), Color(0xFFDC2626)]
                       : const [Color(0xFFB91C1C), Color(0xFFEF4444)],
