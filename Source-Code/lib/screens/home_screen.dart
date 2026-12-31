@@ -5,6 +5,7 @@ import '../providers/checksafe_controller.dart';
 import '../theme/app_theme.dart';
 import '../utils/format_utils.dart';
 import '../widgets/checklist_card.dart';
+import '../widgets/checksafe_logo.dart';
 import '../widgets/safety_score_card.dart';
 import '../widgets/stat_tile.dart';
 
@@ -40,11 +41,12 @@ class HomeScreen extends StatelessWidget {
               Container(
                 width: 42,
                 height: 42,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: colors.primaryContainer,
+                  color: colors.primaryContainer.withValues(alpha: 0.75),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Icon(Icons.verified_user_rounded, color: colors.primary, size: 22),
+                child: const CheckSafeLogo(size: 28, showGlow: false),
               ),
               const SizedBox(width: 12),
               Expanded(

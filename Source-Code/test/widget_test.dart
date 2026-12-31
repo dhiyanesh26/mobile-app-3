@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:checksafe/app.dart';
 import 'package:checksafe/models/safety_models.dart';
 import 'package:checksafe/providers/checksafe_controller.dart';
+import 'package:checksafe/widgets/checksafe_logo.dart';
 
 void main() {
   group('SafetyChecklist model', () {
@@ -31,10 +32,36 @@ void main() {
     });
   });
 
+  group('SplashScreen', () {
+    testWidgets('shows CheckSafe logo, name, tagline, then enters app', (tester) async {
+      final controller = CheckSafeController();
+      await tester.pumpWidget(
+        CheckSafeApp(
+          controller: controller,
+          splashDuration: const Duration(milliseconds: 500),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(find.byType(CheckSafeLogo), findsOneWidget);
+      expect(find.text('CheckSafe'), findsOneWidget);
+      expect(find.text('Check smart. Stay protected.'), findsOneWidget);
+      expect(find.text('Offline-first • Local & Secure'), findsOneWidget);
+
+      // Advance past splash duration and AnimatedSwitcher cross-fade
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Safety Readiness'), findsOneWidget);
+    });
+  });
+
   group('CheckSafeApp widget shell', () {
     testWidgets('renders CheckSafe dashboard and navigation tabs', (tester) async {
       final controller = CheckSafeController();
-      await tester.pumpWidget(CheckSafeApp(controller: controller));
+      await tester.pumpWidget(
+        CheckSafeApp(controller: controller, showSplash: false),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('CheckSafe'), findsOneWidget);
@@ -47,7 +74,9 @@ void main() {
 
     testWidgets('navigates across tabs cleanly', (tester) async {
       final controller = CheckSafeController();
-      await tester.pumpWidget(CheckSafeApp(controller: controller));
+      await tester.pumpWidget(
+        CheckSafeApp(controller: controller, showSplash: false),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Checks'));
@@ -67,7 +96,9 @@ void main() {
       final controller = CheckSafeController();
       final initialLogs = controller.logs.length;
 
-      await tester.pumpWidget(CheckSafeApp(controller: controller));
+      await tester.pumpWidget(
+        CheckSafeApp(controller: controller, showSplash: false),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Home Night Lockup').first);
