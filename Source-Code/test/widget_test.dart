@@ -379,6 +379,54 @@ void main() {
       expect(controller.logs.length, initialLogs + 1);
     });
 
+    testWidgets('adds, edits, and deletes safety follow-up tasks',
+        (tester) async {
+      final controller = CheckSafeController();
+      await tester.pumpWidget(
+        CheckSafeApp(
+          controller: controller,
+          showSplash: false,
+          showWelcome: false,
+          showLogin: false,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('Safety Follow-Up Tasks').first,
+        250,
+      );
+      await tester.tap(find.text('Safety Follow-Up Tasks').first);
+      await tester.pumpAndSettle();
+
+      // Add task
+      await tester.tap(find.text('Add task'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byType(TextFormField).first,
+        'Inspect stairwell handrail',
+      );
+      await tester.tap(find.text('Add'));
+      await tester.pumpAndSettle();
+      expect(find.text('Inspect stairwell handrail'), findsOneWidget);
+
+      // Edit task
+      await tester.tap(find.byTooltip('Edit task').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byType(TextFormField).first,
+        'Tighten stairwell handrail',
+      );
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tighten stairwell handrail'), findsOneWidget);
+
+      // Delete task
+      await tester.tap(find.byTooltip('Delete task').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Tighten stairwell handrail'), findsNothing);
+    });
+
     testWidgets('completes workplace inspection questions and saves log',
         (tester) async {
       final controller = CheckSafeController();

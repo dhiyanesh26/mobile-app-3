@@ -5,6 +5,33 @@ abstract final class SeedData {
     final now = DateTime.now();
     return [
       SafetyChecklist(
+        id: 'safety-follow-up',
+        title: 'Safety Follow-Up Tasks',
+        subtitle: 'Track, edit & resolve open safety actions',
+        category: SafetyCategory.workplace,
+        lastUpdated: now.subtract(const Duration(minutes: 30)),
+        items: const [
+          CheckItem(
+            id: 'fu-1',
+            title: 'Replace frayed extension cord in Bay 2',
+            note: 'Tag out damaged cable and issue new heavy-duty lead',
+            isFlagged: true,
+          ),
+          CheckItem(
+            id: 'fu-2',
+            title: 'Restock first-aid bandages on Floor 1',
+            note: 'Check expiry dates on antiseptic wipes',
+            isChecked: false,
+          ),
+          CheckItem(
+            id: 'fu-3',
+            title: 'Verify North Courtyard exit sign bulb',
+            note: 'Confirm battery backup indicator is green',
+            isChecked: true,
+          ),
+        ],
+      ),
+      SafetyChecklist(
         id: 'home-night-lockup',
         title: 'Home Night Lockup',
         subtitle: 'Doors, appliances & alarm readiness',

@@ -14,54 +14,48 @@ class ChecklistDetailScreen extends StatelessWidget {
   final CheckSafeController controller;
   final String checklistId;
 
-  Future<void> _showAddItemDialog(BuildContext context) async {
-    final titleController = TextEditingController();
-    final noteController = TextEditingController();
-
-    final confirmed = await showDialog<bool>(
+  Future<void> _showTaskDialog(
+    BuildContext context, {
+    CheckItem? existingItem,
+  }) async {
+    final isEditing = existingItem != null;
+    final result = await showDialog<({String title, String note})>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Add check item'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: titleController,
-              autofocus: true,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Item title'),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: noteController,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Helper note (optional)'),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Add'),
-          ),
-        ],
+      builder: (context) => _TaskEditorDialog(
+        dialogTitle: isEditing ? 'Edit safety task' : 'Add safety task',
+        confirmLabel: isEditing ? 'Save' : 'Add',
+        initialTitle: existingItem?.title ?? '',
+        initialNote: existingItem?.note ?? '',
       ),
     );
 
-    if (confirmed == true) {
+    if (result == null) return;
+
+    if (isEditing) {
+      await controller.updateItem(
+        checklistId,
+        existingItem.id,
+        result.title,
+        note: result.note,
+      );
+    } else {
       await controller.addItem(
         checklistId,
-        titleController.text,
-        note: noteController.text,
+        result.title,
+        note: result.note,
       );
     }
+  }
 
-    titleController.dispose();
-    noteController.dispose();
+  Future<void> _deleteTask(BuildContext context, CheckItem item) async {
+    await controller.deleteItem(checklistId, item.id);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text('Deleted "${item.title}"')),
+        );
+    }
   }
 
   Future<void> _saveCheckRun(BuildContext context, SafetyChecklist checklist) async {
@@ -103,8 +97,8 @@ class ChecklistDetailScreen extends StatelessWidget {
             title: Text(checklist.title),
             actions: [
               IconButton(
-                tooltip: 'Add item',
-                onPressed: () => _showAddItemDialog(context),
+                tooltip: 'Add task',
+                onPressed: () => _showTaskDialog(context),
                 icon: const Icon(Icons.add_task_rounded),
               ),
               IconButton(
@@ -121,8 +115,13 @@ class ChecklistDetailScreen extends StatelessWidget {
               ),
             ],
           ),
+          floatingActionButton: FloatingActionButton.extended(
+            onPressed: () => _showTaskDialog(context),
+            icon: const Icon(Icons.add_rounded),
+            label: const Text('Add task'),
+          ),
           body: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 110),
             children: [
               Card(
                 child: Padding(
@@ -200,14 +199,49 @@ class ChecklistDetailScreen extends StatelessWidget {
                 style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 10),
-              for (final item in checklist.items) ...[
-                _CheckItemTile(
-                  item: item,
-                  onToggleCheck: () => controller.toggleItemCheck(checklist.id, item.id),
-                  onToggleFlag: () => controller.toggleItemFlag(checklist.id, item.id),
-                ),
-                const SizedBox(height: 10),
-              ],
+              if (checklist.items.isEmpty)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      children: [
+                        Icon(
+                          Icons.checklist_rounded,
+                          size: 40,
+                          color: colors.onSurfaceVariant.withValues(alpha: 0.6),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          'No safety tasks yet',
+                          style: textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Tap "Add task" to create your first follow-up action.',
+                          textAlign: TextAlign.center,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              else
+                for (final item in checklist.items) ...[
+                  _CheckItemTile(
+                    item: item,
+                    onToggleCheck: () =>
+                        controller.toggleItemCheck(checklist.id, item.id),
+                    onToggleFlag: () =>
+                        controller.toggleItemFlag(checklist.id, item.id),
+                    onEdit: () => _showTaskDialog(context, existingItem: item),
+                    onDelete: () => _deleteTask(context, item),
+                  ),
+                  const SizedBox(height: 10),
+                ],
             ],
           ),
           bottomNavigationBar: SafeArea(
@@ -231,11 +265,15 @@ class _CheckItemTile extends StatelessWidget {
     required this.item,
     required this.onToggleCheck,
     required this.onToggleFlag,
+    required this.onEdit,
+    required this.onDelete,
   });
 
   final CheckItem item;
   final VoidCallback onToggleCheck;
   final VoidCallback onToggleFlag;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -247,7 +285,7 @@ class _CheckItemTile extends StatelessWidget {
       child: InkWell(
         onTap: onToggleCheck,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
           child: Row(
             children: [
               Checkbox(
@@ -255,7 +293,7 @@ class _CheckItemTile extends StatelessWidget {
                 onChanged: (_) => onToggleCheck(),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: 2),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -281,15 +319,122 @@ class _CheckItemTile extends StatelessWidget {
               IconButton(
                 tooltip: item.isFlagged ? 'Remove flag' : 'Flag issue',
                 onPressed: onToggleFlag,
+                visualDensity: VisualDensity.compact,
                 icon: Icon(
                   item.isFlagged ? Icons.flag_rounded : Icons.outlined_flag_rounded,
+                  size: 20,
                   color: item.isFlagged ? AppTheme.warningAmber : colors.onSurfaceVariant,
+                ),
+              ),
+              IconButton(
+                tooltip: 'Edit task',
+                onPressed: onEdit,
+                visualDensity: VisualDensity.compact,
+                icon: Icon(
+                  Icons.edit_outlined,
+                  size: 20,
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+              IconButton(
+                tooltip: 'Delete task',
+                onPressed: onDelete,
+                visualDensity: VisualDensity.compact,
+                icon: Icon(
+                  Icons.delete_outline_rounded,
+                  size: 20,
+                  color: colors.error,
                 ),
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+class _TaskEditorDialog extends StatefulWidget {
+  const _TaskEditorDialog({
+    required this.dialogTitle,
+    required this.confirmLabel,
+    required this.initialTitle,
+    required this.initialNote,
+  });
+
+  final String dialogTitle;
+  final String confirmLabel;
+  final String initialTitle;
+  final String initialNote;
+
+  @override
+  State<_TaskEditorDialog> createState() => _TaskEditorDialogState();
+}
+
+class _TaskEditorDialogState extends State<_TaskEditorDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _titleController;
+  late final TextEditingController _noteController;
+
+  @override
+  void initState() {
+    super.initState();
+    _titleController = TextEditingController(text: widget.initialTitle);
+    _noteController = TextEditingController(text: widget.initialNote);
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _noteController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.dialogTitle),
+      content: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextFormField(
+              controller: _titleController,
+              autofocus: true,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(labelText: 'Task title'),
+              validator: (v) =>
+                  (v?.trim().isEmpty ?? true) ? 'Enter a task title' : null,
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _noteController,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(
+                labelText: 'Follow-up note (optional)',
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () {
+            if (_formKey.currentState?.validate() ?? false) {
+              Navigator.of(context).pop((
+                title: _titleController.text.trim(),
+                note: _noteController.text.trim(),
+              ));
+            }
+          },
+          child: Text(widget.confirmLabel),
+        ),
+      ],
     );
   }
 }

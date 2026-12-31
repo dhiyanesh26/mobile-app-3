@@ -237,6 +237,34 @@ class CheckSafeController extends ChangeNotifier {
     await _persist(() => _storage.saveChecklists(_checklists));
   }
 
+  Future<void> updateItem(
+    String checklistId,
+    String itemId,
+    String title, {
+    String note = '',
+  }) async {
+    final trimmed = title.trim();
+    if (trimmed.isEmpty) return;
+
+    _updateChecklist(checklistId, (list) {
+      final updatedItems = list.items.map((item) {
+        if (item.id != itemId) return item;
+        return item.copyWith(title: trimmed, note: note.trim());
+      }).toList();
+      return list.copyWith(items: updatedItems, lastUpdated: DateTime.now());
+    });
+    await _persist(() => _storage.saveChecklists(_checklists));
+  }
+
+  Future<void> deleteItem(String checklistId, String itemId) async {
+    _updateChecklist(checklistId, (list) {
+      final updatedItems =
+          list.items.where((item) => item.id != itemId).toList();
+      return list.copyWith(items: updatedItems, lastUpdated: DateTime.now());
+    });
+    await _persist(() => _storage.saveChecklists(_checklists));
+  }
+
   Future<void> resetChecklist(String checklistId) async {
     _updateChecklist(checklistId, (list) {
       final resetItems = list.items
