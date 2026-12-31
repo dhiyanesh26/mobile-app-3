@@ -1,11 +1,11 @@
 {
-    "name": "rainwater_calculator",
-    "short_name": "rainwater_calculator",
+    "name": "CheckSafe",
+    "short_name": "CheckSafe",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F5F8F8",
+    "theme_color": "#0F766E",
+    "description": "CheckSafe — clean, modern safety checklist and verification app.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

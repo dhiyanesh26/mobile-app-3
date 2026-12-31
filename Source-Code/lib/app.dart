@@ -1,50 +1,116 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'screens/calculator_screen.dart';
-import 'screens/dashboard_screen.dart';
-import 'screens/guide_screen.dart';
+import 'models/safety_models.dart';
+import 'providers/checksafe_controller.dart';
+import 'screens/checklist_detail_screen.dart';
+import 'screens/checks_screen.dart';
 import 'screens/history_screen.dart';
+import 'screens/home_screen.dart';
+import 'screens/settings_screen.dart';
 import 'theme/app_theme.dart';
 
-class RainWaterApp extends StatefulWidget {
-  const RainWaterApp({super.key});
+class CheckSafeApp extends StatefulWidget {
+  const CheckSafeApp({super.key, this.controller});
+
+  final CheckSafeController? controller;
 
   @override
-  State<RainWaterApp> createState() => _RainWaterAppState();
+  State<CheckSafeApp> createState() => _CheckSafeAppState();
 }
 
-class _RainWaterAppState extends State<RainWaterApp> {
-  final ThemeMode _themeMode = ThemeMode.system;
+class _CheckSafeAppState extends State<CheckSafeApp> {
+  late final CheckSafeController _controller;
+  late final bool _ownsController;
   int _selectedIndex = 0;
 
   @override
-  Widget build(BuildContext context) {
-    final destinations = <Widget>[
-      DashboardScreen(onCalculate: () => setState(() => _selectedIndex = 1)),
-      const CalculatorScreen(),
-      const HistoryScreen(),
-      const GuideScreen(),
-    ];
+  void initState() {
+    super.initState();
+    _ownsController = widget.controller == null;
+    _controller = widget.controller ?? CheckSafeController();
+    _controller.load();
+  }
 
-    return MaterialApp(
-      title: 'RainWater Calculator',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: _themeMode,
-      home: Scaffold(
-        body: IndexedStack(index: _selectedIndex, children: destinations),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-            NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Calculate'),
-            NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'History'),
-            NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Guide'),
-          ],
+  @override
+  void dispose() {
+    if (_ownsController) {
+      _controller.dispose();
+    }
+    super.dispose();
+  }
+
+  void _openChecklist(BuildContext context, SafetyChecklist checklist) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ChecklistDetailScreen(
+          controller: _controller,
+          checklistId: checklist.id,
         ),
       ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _controller,
+      builder: (context, _) {
+        return MaterialApp(
+          title: 'CheckSafe',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: _controller.themeMode,
+          home: Builder(
+            builder: (navigatorContext) {
+              final destinations = <Widget>[
+                HomeScreen(
+                  controller: _controller,
+                  onOpenChecks: () => setState(() => _selectedIndex = 1),
+                  onOpenHistory: () => setState(() => _selectedIndex = 2),
+                  onOpenChecklist: (list) => _openChecklist(navigatorContext, list),
+                ),
+                ChecksScreen(
+                  controller: _controller,
+                  onOpenChecklist: (list) => _openChecklist(navigatorContext, list),
+                ),
+                HistoryScreen(controller: _controller),
+                SettingsScreen(controller: _controller),
+              ];
+
+              return Scaffold(
+                body: IndexedStack(index: _selectedIndex, children: destinations),
+                bottomNavigationBar: NavigationBar(
+                  selectedIndex: _selectedIndex,
+                  onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+                  destinations: const [
+                    NavigationDestination(
+                      icon: Icon(Icons.home_outlined),
+                      selectedIcon: Icon(Icons.home_rounded),
+                      label: 'Home',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.checklist_outlined),
+                      selectedIcon: Icon(Icons.checklist_rounded),
+                      label: 'Checks',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.history_outlined),
+                      selectedIcon: Icon(Icons.history_rounded),
+                      label: 'History',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.tune_outlined),
+                      selectedIcon: Icon(Icons.tune_rounded),
+                      label: 'Settings',
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        );
+      },
     );
   }
 }
