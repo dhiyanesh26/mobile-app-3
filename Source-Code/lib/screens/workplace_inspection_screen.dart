@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/safety_models.dart';
 import '../providers/checksafe_controller.dart';
 import '../theme/app_theme.dart';
 
@@ -251,6 +252,34 @@ class _WorkplaceInspectionScreenState extends State<WorkplaceInspectionScreen> {
 
   int get _completionPercent => (_progress * 100).round();
 
+  InspectionResultStatus get _resultStatus => InspectionResultStatusX.evaluate(
+        passedCount: _yesCount,
+        flaggedCount: _noCount,
+        totalCount: _applicableCount,
+      );
+
+  Color _statusColor(InspectionResultStatus status) {
+    switch (status) {
+      case InspectionResultStatus.safe:
+        return AppTheme.safeGreen;
+      case InspectionResultStatus.needsAttention:
+        return AppTheme.warningAmber;
+      case InspectionResultStatus.critical:
+        return AppTheme.criticalRed;
+    }
+  }
+
+  IconData _statusIcon(InspectionResultStatus status) {
+    switch (status) {
+      case InspectionResultStatus.safe:
+        return Icons.verified_rounded;
+      case InspectionResultStatus.needsAttention:
+        return Icons.warning_amber_rounded;
+      case InspectionResultStatus.critical:
+        return Icons.gpp_bad_rounded;
+    }
+  }
+
   void _resetForm() {
     setState(() {
       _areaController.clear();
@@ -330,23 +359,53 @@ class _WorkplaceInspectionScreenState extends State<WorkplaceInspectionScreen> {
       context: context,
       builder: (context) {
         final colors = Theme.of(context).colorScheme;
-        final isClear = _noCount == 0;
-        final accent = isClear ? AppTheme.safeGreen : AppTheme.warningAmber;
+        final status = entry.resultStatus;
+        final accent = _statusColor(status);
 
         return AlertDialog(
           icon: Icon(
-            isClear ? Icons.verified_rounded : Icons.warning_amber_rounded,
+            _statusIcon(status),
             color: accent,
-            size: 36,
+            size: 40,
           ),
-          title: Text(isClear ? 'Inspection Passed' : 'Hazards Recorded'),
+          title: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Inspection Result'),
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: accent.withValues(alpha: 0.4)),
+                ),
+                child: Text(
+                  status.label,
+                  style: TextStyle(
+                    color: accent,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                '${entry.checklistTitle}\nSaved to Verification History.',
+                status.description,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '${entry.checklistTitle}\nSaved to Verification History.',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
               ),
@@ -415,11 +474,11 @@ class _WorkplaceInspectionScreenState extends State<WorkplaceInspectionScreen> {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final visible = _visibleQuestions;
-    final statusColor = _noCount > 0
-        ? AppTheme.warningAmber
-        : _answeredCount == visible.length && visible.isNotEmpty
-            ? AppTheme.safeGreen
-            : _selectedCategory?.color ?? colors.primary;
+    final hasAnswers = _answeredCount > 0;
+    final currentStatus = _resultStatus;
+    final statusColor = hasAnswers
+        ? _statusColor(currentStatus)
+        : _selectedCategory?.color ?? colors.primary;
 
     return Scaffold(
       appBar: AppBar(
@@ -528,8 +587,10 @@ class _WorkplaceInspectionScreenState extends State<WorkplaceInspectionScreen> {
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child: Icon(
-                            _selectedCategory?.icon ??
-                                Icons.health_and_safety_rounded,
+                            hasAnswers
+                                ? _statusIcon(currentStatus)
+                                : _selectedCategory?.icon ??
+                                    Icons.health_and_safety_rounded,
                             color: statusColor,
                             size: 24,
                           ),
@@ -539,15 +600,45 @@ class _WorkplaceInspectionScreenState extends State<WorkplaceInspectionScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                'Compliance Score',
-                                style: textTheme.titleSmall?.copyWith(
-                                  fontWeight: FontWeight.w800,
-                                ),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 4,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  const Text(
+                                    'Inspection Status',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  if (hasAnswers)
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 2,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color:
+                                            statusColor.withValues(alpha: 0.14),
+                                        borderRadius:
+                                            BorderRadius.circular(999),
+                                      ),
+                                      child: Text(
+                                        currentStatus.label,
+                                        style: TextStyle(
+                                          color: statusColor,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ),
+                                ],
                               ),
+                              const SizedBox(height: 2),
                               Text(
                                 _applicableCount == 0
-                                    ? 'Answer Yes or No to calculate score'
+                                    ? 'Answer Yes or No to evaluate safety status'
                                     : '$_yesCount of $_applicableCount applicable checks passed',
                                 style: textTheme.bodySmall?.copyWith(
                                   color: colors.onSurfaceVariant,

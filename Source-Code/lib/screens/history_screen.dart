@@ -68,7 +68,12 @@ class HistoryScreen extends StatelessWidget {
               separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
                 final entry = logs[index];
-                final accent = entry.isAllClear ? AppTheme.safeGreen : AppTheme.warningAmber;
+                final status = entry.resultStatus;
+                final accent = switch (status) {
+                  InspectionResultStatus.safe => AppTheme.safeGreen,
+                  InspectionResultStatus.needsAttention => AppTheme.warningAmber,
+                  InspectionResultStatus.critical => AppTheme.criticalRed,
+                };
 
                 return Card(
                   child: Padding(
@@ -129,9 +134,7 @@ class HistoryScreen extends StatelessWidget {
                         Row(
                           children: [
                             _InfoPill(
-                              label: entry.isAllClear
-                                  ? 'All Clear'
-                                  : '${entry.flaggedCount} Flagged',
+                              label: status.label,
                               color: accent,
                             ),
                             const SizedBox(width: 8),

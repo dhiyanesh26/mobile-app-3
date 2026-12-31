@@ -8,6 +8,52 @@ enum SafetyCategory {
   health,
 }
 
+/// Three-tier inspection result classification based on Yes/No answers.
+enum InspectionResultStatus {
+  safe,
+  needsAttention,
+  critical,
+}
+
+extension InspectionResultStatusX on InspectionResultStatus {
+  String get label {
+    switch (this) {
+      case InspectionResultStatus.safe:
+        return 'Safe';
+      case InspectionResultStatus.needsAttention:
+        return 'Needs Attention';
+      case InspectionResultStatus.critical:
+        return 'Critical';
+    }
+  }
+
+  String get description {
+    switch (this) {
+      case InspectionResultStatus.safe:
+        return 'All applicable safety conditions passed.';
+      case InspectionResultStatus.needsAttention:
+        return 'Some safety conditions require follow-up action.';
+      case InspectionResultStatus.critical:
+        return 'Immediate corrective action is required.';
+    }
+  }
+
+  static InspectionResultStatus evaluate({
+    required int passedCount,
+    required int flaggedCount,
+    required int totalCount,
+  }) {
+    if (flaggedCount == 0) {
+      return InspectionResultStatus.safe;
+    }
+    final score = totalCount == 0 ? 0 : (passedCount / totalCount) * 100;
+    if (flaggedCount >= 3 || score < 50) {
+      return InspectionResultStatus.critical;
+    }
+    return InspectionResultStatus.needsAttention;
+  }
+}
+
 extension SafetyCategoryX on SafetyCategory {
   String get label {
     switch (this) {
@@ -217,6 +263,12 @@ class CheckLogEntry {
   int get scorePercent => totalCount == 0 ? 0 : ((passedCount / totalCount) * 100).round();
 
   bool get isAllClear => flaggedCount == 0 && passedCount == totalCount && totalCount > 0;
+
+  InspectionResultStatus get resultStatus => InspectionResultStatusX.evaluate(
+        passedCount: passedCount,
+        flaggedCount: flaggedCount,
+        totalCount: totalCount,
+      );
 
   Map<String, dynamic> toJson() => {
         'id': id,

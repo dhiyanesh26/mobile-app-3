@@ -718,7 +718,17 @@ class _RecentLogRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final accent = entry.isAllClear ? AppTheme.safeGreen : AppTheme.warningAmber;
+    final status = entry.resultStatus;
+    final accent = switch (status) {
+      InspectionResultStatus.safe => AppTheme.safeGreen,
+      InspectionResultStatus.needsAttention => AppTheme.warningAmber,
+      InspectionResultStatus.critical => AppTheme.criticalRed,
+    };
+    final icon = switch (status) {
+      InspectionResultStatus.safe => Icons.task_alt_rounded,
+      InspectionResultStatus.needsAttention => Icons.warning_amber_rounded,
+      InspectionResultStatus.critical => Icons.gpp_bad_rounded,
+    };
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
@@ -732,7 +742,7 @@ class _RecentLogRow extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
-              entry.isAllClear ? Icons.task_alt_rounded : Icons.error_outline_rounded,
+              icon,
               size: 20,
               color: accent,
             ),

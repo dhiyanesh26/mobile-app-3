@@ -31,6 +31,41 @@ void main() {
       expect(roundTripped.items.length, 2);
       expect(roundTripped.scorePercent, 50);
     });
+
+    test('evaluates Safe, Needs Attention, and Critical inspection statuses', () {
+      expect(
+        InspectionResultStatusX.evaluate(
+          passedCount: 10,
+          flaggedCount: 0,
+          totalCount: 10,
+        ),
+        InspectionResultStatus.safe,
+      );
+      expect(
+        InspectionResultStatusX.evaluate(
+          passedCount: 8,
+          flaggedCount: 2,
+          totalCount: 10,
+        ),
+        InspectionResultStatus.needsAttention,
+      );
+      expect(
+        InspectionResultStatusX.evaluate(
+          passedCount: 7,
+          flaggedCount: 3,
+          totalCount: 10,
+        ),
+        InspectionResultStatus.critical,
+      );
+      expect(
+        InspectionResultStatusX.evaluate(
+          passedCount: 1,
+          flaggedCount: 2,
+          totalCount: 3,
+        ),
+        InspectionResultStatus.critical,
+      );
+    });
   });
 
   group('Splash, Welcome & Login flow', () {
@@ -387,7 +422,14 @@ void main() {
       await tester.tap(find.text('Submit now'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Hazards Recorded'), findsOneWidget);
+      expect(find.text('Inspection Result'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Needs Attention'),
+        ),
+        findsOneWidget,
+      );
       expect(controller.logs.length, initialLogs + 1);
       expect(
         controller.logs.first.checklistTitle,
