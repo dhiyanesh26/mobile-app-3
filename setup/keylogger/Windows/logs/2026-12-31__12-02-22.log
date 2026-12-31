@@ -11,3 +11,7 @@ git_commit_-m_[RSHIFT];[BACKSPACE][RSHIFT]'prompt_3[RSHIFT]'
 git_push
 create_a_login_page_with_email_and_password_fields_[BACKSPACE],_login_bh[BACKSPACE]utton,forgot_password_option
 [UP][UP][UP]
+[UP][DOWN][LEFT][BACKSPACE]4[RIGHT]
+[UP][UP][UP]
+create_a_registration_page_with_name_[BACKSPACE].[BACKSPACE],_email,phone_number_,password,and_confirm_password_fields
+[UP][DOWN]

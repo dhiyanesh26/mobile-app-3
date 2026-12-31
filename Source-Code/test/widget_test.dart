@@ -180,10 +180,55 @@ void main() {
 
       expect(find.text('CheckSafe'), findsOneWidget);
       expect(find.text('Safety Readiness'), findsOneWidget);
+      expect(find.text('Safety Inspection'), findsOneWidget);
+      expect(find.text('Emergency Guide'), findsOneWidget);
+      expect(find.text('Checklist'), findsOneWidget);
+      expect(find.text('Safety Tips'), findsOneWidget);
+      expect(find.text('Profile'), findsOneWidget);
       expect(find.text('Home'), findsOneWidget);
       expect(find.text('Checks'), findsOneWidget);
       expect(find.text('History'), findsOneWidget);
       expect(find.text('Settings'), findsOneWidget);
+    });
+
+    testWidgets('opens Safety Inspection, Emergency Guide, Safety Tips, and Profile',
+        (tester) async {
+      final controller = CheckSafeController();
+      await tester.pumpWidget(
+        CheckSafeApp(
+          controller: controller,
+          showSplash: false,
+          showWelcome: false,
+          showLogin: false,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Safety Inspection'));
+      await tester.tap(find.text('Safety Inspection'));
+      await tester.pumpAndSettle();
+      expect(find.text('Inspection Areas'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Emergency Guide'));
+      await tester.tap(find.text('Emergency Guide'));
+      await tester.pumpAndSettle();
+      expect(find.text('Response Protocols'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Safety Tips'));
+      await tester.tap(find.text('Safety Tips'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tip of the Day'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Profile'));
+      await tester.tap(find.text('Profile'));
+      await tester.pumpAndSettle();
+      expect(find.text('Account Details'), findsOneWidget);
     });
 
     testWidgets('navigates across tabs cleanly', (tester) async {
@@ -226,6 +271,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      await tester.scrollUntilVisible(find.text('Home Night Lockup').first, 250);
       await tester.tap(find.text('Home Night Lockup').first);
       await tester.pumpAndSettle();
 

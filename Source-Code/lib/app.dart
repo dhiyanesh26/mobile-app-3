@@ -4,10 +4,14 @@ import 'models/safety_models.dart';
 import 'providers/checksafe_controller.dart';
 import 'screens/checklist_detail_screen.dart';
 import 'screens/checks_screen.dart';
+import 'screens/emergency_guide_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
+import 'screens/profile_screen.dart';
 import 'screens/register_screen.dart';
+import 'screens/safety_inspection_screen.dart';
+import 'screens/safety_tips_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/welcome_screen.dart';
@@ -131,6 +135,44 @@ class _CheckSafeAppState extends State<CheckSafeApp> {
     );
   }
 
+  void _openInspection(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (routeContext) => SafetyInspectionScreen(
+          controller: _controller,
+          onOpenChecklist: (list) => _openChecklist(routeContext, list),
+        ),
+      ),
+    );
+  }
+
+  void _openEmergencyGuide(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const EmergencyGuideScreen(),
+      ),
+    );
+  }
+
+  void _openSafetyTips(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const SafetyTipsScreen(),
+      ),
+    );
+  }
+
+  void _openProfile(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ProfileScreen(
+          controller: _controller,
+          onSignOut: _handleSignOut,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -170,7 +212,11 @@ class _CheckSafeAppState extends State<CheckSafeApp> {
               final destinations = <Widget>[
                 HomeScreen(
                   controller: _controller,
+                  onOpenInspection: () => _openInspection(navigatorContext),
+                  onOpenEmergencyGuide: () => _openEmergencyGuide(navigatorContext),
                   onOpenChecks: () => setState(() => _selectedIndex = 1),
+                  onOpenSafetyTips: () => _openSafetyTips(navigatorContext),
+                  onOpenProfile: () => _openProfile(navigatorContext),
                   onOpenHistory: () => setState(() => _selectedIndex = 2),
                   onOpenChecklist: (list) =>
                       _openChecklist(navigatorContext, list),

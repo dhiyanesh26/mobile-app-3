@@ -1,0 +1,213 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../providers/checksafe_controller.dart';
+import '../theme/app_theme.dart';
+
+class ProfileScreen extends StatelessWidget {
+  const ProfileScreen({
+    super.key,
+    required this.controller,
+    this.onSignOut,
+  });
+
+  final CheckSafeController controller;
+  final VoidCallback? onSignOut;
+
+  String _initials(String nameOrEmail) {
+    final trimmed = nameOrEmail.trim();
+    if (trimmed.isEmpty) return 'CS';
+    final parts = trimmed.split(RegExp(r'\s+'));
+    if (parts.length >= 2) {
+      return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+    }
+    return trimmed.substring(0, trimmed.length >= 2 ? 2 : 1).toUpperCase();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) {
+        final colors = Theme.of(context).colorScheme;
+        final textTheme = Theme.of(context).textTheme;
+        final displayName = (controller.userName?.isNotEmpty ?? false)
+            ? controller.userName!
+            : 'CheckSafe Member';
+        final email = controller.userEmail ?? 'Not signed in';
+        final phone = (controller.userPhone?.isNotEmpty ?? false)
+            ? controller.userPhone!
+            : 'Not added';
+
+        return Scaffold(
+          appBar: AppBar(title: const Text('Profile')),
+          body: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+            children: [
+              // User identity card
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    children: [
+                      CircleAvatar(
+                        radius: 38,
+                        backgroundColor: colors.primaryContainer,
+                        child: Text(
+                          _initials(
+                            controller.userName ?? controller.userEmail ?? 'CS',
+                          ),
+                          style: textTheme.headlineSmall?.copyWith(
+                            color: colors.primary,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        displayName,
+                        style: textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        email,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Quick safety stats row
+              Row(
+                children: [
+                  Expanded(
+                    child: _ProfileStatCard(
+                      label: 'Readiness',
+                      value: '${controller.overallScorePercent}%',
+                      color: colors.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _ProfileStatCard(
+                      label: 'Verified',
+                      value: '${controller.completedItemsCount}',
+                      color: AppTheme.safeGreen,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _ProfileStatCard(
+                      label: 'Logs',
+                      value: '${controller.logs.length}',
+                      color: AppTheme.secondaryAccent,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+
+              // Contact & workspace details
+              Text(
+                'Account Details',
+                style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 10),
+              Card(
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: Icon(Icons.person_outline_rounded, color: colors.primary),
+                      title: const Text('Full Name'),
+                      subtitle: Text(displayName),
+                    ),
+                    Divider(
+                      height: 1,
+                      color: colors.outlineVariant.withValues(alpha: 0.4),
+                    ),
+                    ListTile(
+                      leading: Icon(Icons.email_outlined, color: colors.primary),
+                      title: const Text('Email'),
+                      subtitle: Text(email),
+                    ),
+                    Divider(
+                      height: 1,
+                      color: colors.outlineVariant.withValues(alpha: 0.4),
+                    ),
+                    ListTile(
+                      leading: Icon(Icons.phone_outlined, color: colors.primary),
+                      title: const Text('Phone Number'),
+                      subtitle: Text(phone),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              if (onSignOut != null)
+                OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    onSignOut!();
+                  },
+                  icon: Icon(Icons.logout_rounded, color: colors.error),
+                  label: Text(
+                    'Sign Out',
+                    style: TextStyle(color: colors.error),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ProfileStatCard extends StatelessWidget {
+  const _ProfileStatCard({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  final String label;
+  final String value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
+        child: Column(
+          children: [
+            Text(
+              value,
+              style: textTheme.titleLarge?.copyWith(
+                color: color,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              style: textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

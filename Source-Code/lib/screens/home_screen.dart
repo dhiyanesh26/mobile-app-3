@@ -13,13 +13,21 @@ class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
     required this.controller,
+    required this.onOpenInspection,
+    required this.onOpenEmergencyGuide,
     required this.onOpenChecks,
+    required this.onOpenSafetyTips,
+    required this.onOpenProfile,
     required this.onOpenHistory,
     required this.onOpenChecklist,
   });
 
   final CheckSafeController controller;
+  final VoidCallback onOpenInspection;
+  final VoidCallback onOpenEmergencyGuide;
   final VoidCallback onOpenChecks;
+  final VoidCallback onOpenSafetyTips;
+  final VoidCallback onOpenProfile;
   final VoidCallback onOpenHistory;
   final ValueChanged<SafetyChecklist> onOpenChecklist;
 
@@ -29,13 +37,17 @@ class HomeScreen extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final priorityLists = controller.checklists.take(3).toList();
+    final priorityLists = controller.checklists.take(2).toList();
     final recentLogs = controller.logs.take(3).toList();
+    final firstName = (controller.userName?.trim().isNotEmpty ?? false)
+        ? controller.userName!.trim().split(RegExp(r'\s+')).first
+        : null;
 
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
         children: [
+          // Top branded header with theme toggle & profile shortcut
           Row(
             children: [
               Container(
@@ -62,7 +74,11 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'Daily safety & readiness',
+                      firstName != null
+                          ? 'Hello, $firstName • Stay safe today'
+                          : 'Your workplace safety partner',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: textTheme.bodySmall?.copyWith(
                         color: colors.onSurfaceVariant,
                         fontWeight: FontWeight.w500,
@@ -81,17 +97,27 @@ class HomeScreen extends StatelessWidget {
                   size: 20,
                 ),
               ),
+              const SizedBox(width: 6),
+              IconButton.filledTonal(
+                onPressed: onOpenProfile,
+                tooltip: 'Open profile',
+                icon: const Icon(Icons.person_outline_rounded, size: 20),
+              ),
             ],
           ),
           const SizedBox(height: 20),
+
+          // Hero readiness score card
           SafetyScoreCard(
             scorePercent: controller.overallScorePercent,
             completedCount: controller.completedItemsCount,
             totalCount: controller.totalItemsCount,
             flaggedCount: controller.flaggedItemsCount,
-            onStartCheck: onOpenChecks,
+            onStartCheck: onOpenInspection,
           ),
           const SizedBox(height: 16),
+
+          // Quick summary KPI row
           Row(
             children: [
               Expanded(
@@ -123,6 +149,72 @@ class HomeScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 24),
+
+          // Main 5 dashboard options: 2x2 grid + sleek Profile row
+          Text(
+            'Quick Access',
+            style: textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.2,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _DashboardActionTile(
+                  icon: Icons.health_and_safety_rounded,
+                  title: 'Safety Inspection',
+                  subtitle: '${controller.flaggedItemsCount} flagged items',
+                  accentColor: const Color(0xFF0F766E),
+                  onTap: onOpenInspection,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _DashboardActionTile(
+                  icon: Icons.emergency_rounded,
+                  title: 'Emergency Guide',
+                  subtitle: 'Offline response steps',
+                  accentColor: AppTheme.criticalRed,
+                  onTap: onOpenEmergencyGuide,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _DashboardActionTile(
+                  icon: Icons.checklist_rounded,
+                  title: 'Checklist',
+                  subtitle: '${controller.checklists.length} active routines',
+                  accentColor: AppTheme.secondaryAccent,
+                  onTap: onOpenChecks,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _DashboardActionTile(
+                  icon: Icons.lightbulb_rounded,
+                  title: 'Safety Tips',
+                  subtitle: 'Daily best practices',
+                  accentColor: AppTheme.warningAmber,
+                  onTap: onOpenSafetyTips,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _ProfileActionBanner(
+            name: controller.userName ?? 'Your Profile',
+            subtitle: controller.userEmail ?? 'View account details & safety stats',
+            onTap: onOpenProfile,
+          ),
+          const SizedBox(height: 24),
+
+          // Active checklists preview
           Row(
             children: [
               Text(
@@ -148,6 +240,8 @@ class HomeScreen extends StatelessWidget {
             const SizedBox(height: 12),
           ],
           const SizedBox(height: 12),
+
+          // Recent activity preview
           Row(
             children: [
               Text(
@@ -200,6 +294,154 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _DashboardActionTile extends StatelessWidget {
+  const _DashboardActionTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.accentColor,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Color accentColor;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: accentColor.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    child: Icon(icon, color: accentColor, size: 22),
+                  ),
+                  const Spacer(),
+                  Icon(
+                    Icons.arrow_outward_rounded,
+                    size: 18,
+                    color: colors.onSurfaceVariant.withValues(alpha: 0.7),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.2,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileActionBanner extends StatelessWidget {
+  const _ProfileActionBanner({
+    required this.name,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final String name;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF6366F1).withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(
+                  Icons.person_rounded,
+                  color: Color(0xFF6366F1),
+                  size: 23,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Profile',
+                      style: textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '$name • $subtitle',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: colors.onSurfaceVariant,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
