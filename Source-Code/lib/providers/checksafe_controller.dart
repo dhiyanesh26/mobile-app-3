@@ -441,64 +441,6 @@ class CheckSafeController extends ChangeNotifier {
     return entry;
   }
 
-  /// Automatically generates a prioritized follow-up checklist from failed
-  /// (high-priority, flagged) and missing (unanswered) inspection items.
-  Future<SafetyChecklist?> generateFollowUpChecklist({
-    required String areaName,
-    required List<({String title, String note, bool isHighPriority})> actions,
-  }) async {
-    if (actions.isEmpty) return null;
-
-    // Sort high-priority failed actions before missing/unanswered actions.
-    final sorted = [
-      ...actions.where((a) => a.isHighPriority),
-      ...actions.where((a) => !a.isHighPriority),
-    ];
-
-    final stamp = DateTime.now().microsecondsSinceEpoch;
-    final items = sorted
-        .asMap()
-        .entries
-        .map(
-          (entry) => CheckItem(
-            id: 'auto-$stamp-${entry.key}',
-            title: entry.value.title,
-            note: entry.value.note,
-            isFlagged: entry.value.isHighPriority,
-            priority: entry.value.isHighPriority
-                ? TaskPriority.high
-                : TaskPriority.medium,
-          ),
-        )
-        .toList();
-
-    final trimmedArea = areaName.trim();
-    final title = trimmedArea.isEmpty
-        ? 'Prioritized Action Plan'
-        : 'Action Plan — $trimmedArea';
-
-    final failedCount = sorted.where((a) => a.isHighPriority).length;
-    final missingCount = sorted.length - failedCount;
-    final subtitle = [
-      if (failedCount > 0) '$failedCount failed',
-      if (missingCount > 0) '$missingCount missing',
-    ].join(' • ');
-
-    final generated = SafetyChecklist(
-      id: 'plan-$stamp',
-      title: title,
-      subtitle: subtitle,
-      category: SafetyCategory.workplace,
-      items: items,
-      lastUpdated: DateTime.now(),
-    );
-
-    _checklists = [generated, ..._checklists];
-    notifyListeners();
-    await _persist(() => _storage.saveChecklists(_checklists));
-    return generated;
-  }
-
   Future<CheckLogEntry?> deleteLog(String logId) async {
     final index = _logs.indexWhere((entry) => entry.id == logId);
     if (index == -1) return null;
