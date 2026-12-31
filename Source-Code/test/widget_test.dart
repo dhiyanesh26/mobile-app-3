@@ -353,6 +353,15 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Inspection History'), findsOneWidget);
       expect(find.text('Workspace Opening'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Safety Report'));
+      await tester.pumpAndSettle();
+      expect(find.text('Workplace Safety Summary'), findsOneWidget);
+      expect(find.text('Inspection Results'), findsOneWidget);
+      expect(find.textContaining('Pending Actions'), findsOneWidget);
+      expect(find.textContaining('Completed Tasks'), findsOneWidget);
     });
 
     testWidgets('opens checklist detail, toggles item, and saves to history',

@@ -11,6 +11,7 @@ import 'screens/login_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/register_screen.dart';
 import 'screens/safety_inspection_screen.dart';
+import 'screens/safety_report_screen.dart';
 import 'screens/safety_tips_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/splash_screen.dart';
@@ -159,6 +160,17 @@ class _CheckSafeAppState extends State<CheckSafeApp> {
     );
   }
 
+  void _openSafetyReport(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (routeContext) => SafetyReportScreen(
+          controller: _controller,
+          onOpenChecklist: (list) => _openChecklist(routeContext, list),
+        ),
+      ),
+    );
+  }
+
   void _openSettings(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -232,6 +244,7 @@ class _CheckSafeAppState extends State<CheckSafeApp> {
                   controller: _controller,
                   isTab: true,
                   onOpenHistory: () => _openHistory(navigatorContext),
+                  onOpenReport: () => _openSafetyReport(navigatorContext),
                   onOpenSettings: () => _openSettings(navigatorContext),
                   onSignOut: _handleSignOut,
                 ),

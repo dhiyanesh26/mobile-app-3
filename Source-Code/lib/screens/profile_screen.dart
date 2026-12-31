@@ -9,6 +9,7 @@ class ProfileScreen extends StatelessWidget {
     required this.controller,
     this.onSignOut,
     this.onOpenHistory,
+    this.onOpenReport,
     this.onOpenSettings,
     this.isTab = false,
   });
@@ -16,6 +17,7 @@ class ProfileScreen extends StatelessWidget {
   final CheckSafeController controller;
   final VoidCallback? onSignOut;
   final VoidCallback? onOpenHistory;
+  final VoidCallback? onOpenReport;
   final VoidCallback? onOpenSettings;
   final bool isTab;
 
@@ -171,6 +173,19 @@ class ProfileScreen extends StatelessWidget {
                           trailing: const Icon(Icons.chevron_right_rounded),
                           onTap: onOpenHistory,
                         ),
+                      if (onOpenReport != null) ...[
+                        Divider(
+                          height: 1,
+                          color: colors.outlineVariant.withValues(alpha: 0.4),
+                        ),
+                        ListTile(
+                          leading: Icon(Icons.assessment_rounded, color: colors.primary),
+                          title: const Text('Safety Report'),
+                          subtitle: const Text('Results, completed tasks & pending actions'),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: onOpenReport,
+                        ),
+                      ],
                       if (onOpenHistory != null && onOpenSettings != null)
                         Divider(
                           height: 1,
