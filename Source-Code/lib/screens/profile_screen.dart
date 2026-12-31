@@ -166,8 +166,8 @@ class ProfileScreen extends StatelessWidget {
                       if (onOpenHistory != null)
                         ListTile(
                           leading: Icon(Icons.history_rounded, color: colors.primary),
-                          title: const Text('Verification History'),
-                          subtitle: Text('${controller.logs.length} saved check logs'),
+                          title: const Text('Inspection History'),
+                          subtitle: Text('${controller.logs.length} saved inspections'),
                           trailing: const Icon(Icons.chevron_right_rounded),
                           onTap: onOpenHistory,
                         ),

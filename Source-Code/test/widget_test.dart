@@ -346,8 +346,13 @@ void main() {
       await tester.tap(find.descendant(of: navBar, matching: find.text('Profile')));
       await tester.pumpAndSettle();
       expect(find.text('Account Details'), findsOneWidget);
-      expect(find.text('Verification History'), findsOneWidget);
+      expect(find.text('Inspection History'), findsOneWidget);
       expect(find.text('Settings & Guide'), findsOneWidget);
+
+      await tester.tap(find.text('Inspection History'));
+      await tester.pumpAndSettle();
+      expect(find.text('Inspection History'), findsOneWidget);
+      expect(find.text('Workspace Opening'), findsOneWidget);
     });
 
     testWidgets('opens checklist detail, toggles item, and saves to history',
