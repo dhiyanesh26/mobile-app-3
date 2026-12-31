@@ -174,7 +174,7 @@ class HomeScreen extends StatelessWidget {
           ),
           const SizedBox(height: 24),
 
-          // Main 5 dashboard options: 2x2 grid + sleek Profile row
+          // Main 5 dashboard options: vibrant color-coded feature cards
           Text(
             'Quick Access',
             style: textTheme.titleMedium?.copyWith(
@@ -188,9 +188,15 @@ class HomeScreen extends StatelessWidget {
               Expanded(
                 child: _DashboardActionTile(
                   icon: Icons.health_and_safety_rounded,
+                  watermarkIcon: Icons.verified_user_outlined,
                   title: 'Safety Inspection',
-                  subtitle: '${controller.flaggedItemsCount} flagged items',
-                  accentColor: const Color(0xFF0F766E),
+                  subtitle: 'Inspect work areas',
+                  badgeLabel: controller.flaggedItemsCount > 0
+                      ? '${controller.flaggedItemsCount} flagged'
+                      : 'All clear',
+                  gradientColors: isDark
+                      ? const [Color(0xFF115E59), Color(0xFF0F766E)]
+                      : const [Color(0xFF0F766E), Color(0xFF10B981)],
                   onTap: onOpenInspection,
                 ),
               ),
@@ -198,9 +204,13 @@ class HomeScreen extends StatelessWidget {
               Expanded(
                 child: _DashboardActionTile(
                   icon: Icons.emergency_rounded,
+                  watermarkIcon: Icons.local_fire_department_outlined,
                   title: 'Emergency Guide',
-                  subtitle: 'Offline response steps',
-                  accentColor: AppTheme.criticalRed,
+                  subtitle: 'Offline action steps',
+                  badgeLabel: '5 protocols',
+                  gradientColors: isDark
+                      ? const [Color(0xFF991B1B), Color(0xFFDC2626)]
+                      : const [Color(0xFFB91C1C), Color(0xFFEF4444)],
                   onTap: onOpenEmergencyGuide,
                 ),
               ),
@@ -211,20 +221,28 @@ class HomeScreen extends StatelessWidget {
             children: [
               Expanded(
                 child: _DashboardActionTile(
-                  icon: Icons.checklist_rounded,
+                  icon: Icons.fact_check_rounded,
+                  watermarkIcon: Icons.checklist_rounded,
                   title: 'Checklist',
-                  subtitle: '${controller.checklists.length} active routines',
-                  accentColor: AppTheme.secondaryAccent,
+                  subtitle: 'Daily safety routines',
+                  badgeLabel: '${controller.checklists.length} active',
+                  gradientColors: isDark
+                      ? const [Color(0xFF075985), Color(0xFF0284C7)]
+                      : const [Color(0xFF0369A1), Color(0xFF0EA5E9)],
                   onTap: onOpenChecks,
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: _DashboardActionTile(
-                  icon: Icons.lightbulb_rounded,
+                  icon: Icons.tips_and_updates_rounded,
+                  watermarkIcon: Icons.lightbulb_outline_rounded,
                   title: 'Safety Tips',
-                  subtitle: 'Daily best practices',
-                  accentColor: AppTheme.warningAmber,
+                  subtitle: 'Smart best practices',
+                  badgeLabel: '8 tips',
+                  gradientColors: isDark
+                      ? const [Color(0xFF92400E), Color(0xFFD97706)]
+                      : const [Color(0xFFB45309), Color(0xFFF59E0B)],
                   onTap: onOpenSafetyTips,
                 ),
               ),
@@ -234,6 +252,7 @@ class HomeScreen extends StatelessWidget {
           _ProfileActionBanner(
             name: controller.userName ?? 'Your Profile',
             subtitle: controller.userEmail ?? 'View account details & safety stats',
+            isDark: isDark,
             onTap: onOpenProfile,
           ),
           const SizedBox(height: 24),
@@ -326,68 +345,129 @@ class HomeScreen extends StatelessWidget {
 class _DashboardActionTile extends StatelessWidget {
   const _DashboardActionTile({
     required this.icon,
+    required this.watermarkIcon,
     required this.title,
     required this.subtitle,
-    required this.accentColor,
+    required this.badgeLabel,
+    required this.gradientColors,
     required this.onTap,
   });
 
   final IconData icon;
+  final IconData watermarkIcon;
   final String title;
   final String subtitle;
-  final Color accentColor;
+  final String badgeLabel;
+  final List<Color> gradientColors;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final colors = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: gradientColors,
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(
+            color: gradientColors.first.withValues(alpha: isDark ? 0.32 : 0.24),
+            blurRadius: 16,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(22),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          splashColor: Colors.white.withValues(alpha: 0.16),
+          highlightColor: Colors.white.withValues(alpha: 0.08),
+          child: Stack(
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: accentColor.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(13),
-                    ),
-                    child: Icon(icon, color: accentColor, size: 22),
+              // Subtle decorative background icon
+              Positioned(
+                right: -14,
+                bottom: -14,
+                child: Transform.rotate(
+                  angle: -0.18,
+                  child: Icon(
+                    watermarkIcon,
+                    size: 82,
+                    color: Colors.white.withValues(alpha: 0.12),
                   ),
-                  const Spacer(),
-                  Icon(
-                    Icons.arrow_outward_rounded,
-                    size: 18,
-                    color: colors.onSurfaceVariant.withValues(alpha: 0.7),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.2,
                 ),
               ),
-              const SizedBox(height: 2),
-              Text(
-                subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.bodySmall?.copyWith(
-                  color: colors.onSurfaceVariant,
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.20),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.28),
+                            ),
+                          ),
+                          child: Icon(icon, color: Colors.white, size: 24),
+                        ),
+                        const Spacer(),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.20),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            badgeLabel,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.86),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -402,66 +482,142 @@ class _ProfileActionBanner extends StatelessWidget {
   const _ProfileActionBanner({
     required this.name,
     required this.subtitle,
+    required this.isDark,
     required this.onTap,
   });
 
   final String name;
   final String subtitle;
+  final bool isDark;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
+    final gradientColors = isDark
+        ? const [Color(0xFF3730A3), Color(0xFF6D28D9)]
+        : const [Color(0xFF4338CA), Color(0xFF7C3AED)];
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Row(
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: gradientColors,
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(
+            color: gradientColors.first.withValues(alpha: isDark ? 0.32 : 0.24),
+            blurRadius: 16,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(22),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          splashColor: Colors.white.withValues(alpha: 0.16),
+          highlightColor: Colors.white.withValues(alpha: 0.08),
+          child: Stack(
             children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF6366F1).withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Icon(
-                  Icons.person_rounded,
-                  color: Color(0xFF6366F1),
-                  size: 23,
+              Positioned(
+                right: 28,
+                bottom: -18,
+                child: Icon(
+                  Icons.shield_outlined,
+                  size: 84,
+                  color: Colors.white.withValues(alpha: 0.10),
                 ),
               ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                child: Row(
                   children: [
-                    Text(
-                      'Profile',
-                      style: textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.2,
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.20),
+                        borderRadius: BorderRadius.circular(15),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.28),
+                        ),
+                      ),
+                      child: const Icon(
+                        Icons.person_rounded,
+                        color: Colors.white,
+                        size: 26,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '$name • $subtitle',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: colors.onSurfaceVariant,
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Text(
+                                'Profile',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -0.2,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.20),
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: const Text(
+                                  'Account',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            '$name • $subtitle',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.88),
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.18),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.chevron_right_rounded,
+                        color: Colors.white,
+                        size: 22,
                       ),
                     ),
                   ],
                 ),
-              ),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: colors.onSurfaceVariant,
               ),
             ],
           ),
