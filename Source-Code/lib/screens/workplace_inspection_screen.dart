@@ -4,8 +4,8 @@ import '../providers/checksafe_controller.dart';
 import '../theme/app_theme.dart';
 
 enum InspectionAnswer {
-  safe,
-  hazard,
+  yes,
+  no,
   notApplicable,
 }
 
@@ -227,23 +227,23 @@ class _WorkplaceInspectionScreenState extends State<WorkplaceInspectionScreen> {
       .where((q) => _answers.containsKey(q.id))
       .length;
 
-  int get _safeCount => _visibleQuestions
-      .where((q) => _answers[q.id] == InspectionAnswer.safe)
+  int get _yesCount => _visibleQuestions
+      .where((q) => _answers[q.id] == InspectionAnswer.yes)
       .length;
 
-  int get _hazardCount => _visibleQuestions
-      .where((q) => _answers[q.id] == InspectionAnswer.hazard)
+  int get _noCount => _visibleQuestions
+      .where((q) => _answers[q.id] == InspectionAnswer.no)
       .length;
 
   int get _naCount => _visibleQuestions
       .where((q) => _answers[q.id] == InspectionAnswer.notApplicable)
       .length;
 
-  int get _applicableCount => _safeCount + _hazardCount;
+  int get _applicableCount => _yesCount + _noCount;
 
   int get _scorePercent => _applicableCount == 0
       ? 0
-      : ((_safeCount / _applicableCount) * 100).round();
+      : ((_yesCount / _applicableCount) * 100).round();
 
   double get _progress => _visibleQuestions.isEmpty
       ? 0
@@ -298,7 +298,7 @@ class _WorkplaceInspectionScreenState extends State<WorkplaceInspectionScreen> {
 
     final hazardNotes = <String>[];
     for (final q in questions) {
-      if (_answers[q.id] == InspectionAnswer.hazard) {
+      if (_answers[q.id] == InspectionAnswer.no) {
         final note = _noteControllers[q.id]?.text.trim() ?? '';
         hazardNotes.add(
           note.isNotEmpty ? '${q.category.label}: $note' : q.question,
@@ -316,8 +316,8 @@ class _WorkplaceInspectionScreenState extends State<WorkplaceInspectionScreen> {
 
     final entry = await widget.controller.recordWorkplaceInspection(
       areaName: combinedArea,
-      safeCount: _safeCount,
-      hazardCount: _hazardCount,
+      safeCount: _yesCount,
+      hazardCount: _noCount,
       applicableCount: _applicableCount,
       notes: hazardNotes,
     );
@@ -328,7 +328,7 @@ class _WorkplaceInspectionScreenState extends State<WorkplaceInspectionScreen> {
       context: context,
       builder: (context) {
         final colors = Theme.of(context).colorScheme;
-        final isClear = _hazardCount == 0;
+        final isClear = _noCount == 0;
         final accent = isClear ? AppTheme.safeGreen : AppTheme.warningAmber;
 
         return AlertDialog(
@@ -361,16 +361,16 @@ class _WorkplaceInspectionScreenState extends State<WorkplaceInspectionScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: _DialogStat(
-                      label: 'Safe',
-                      value: '$_safeCount',
+                      label: 'Yes',
+                      value: '$_yesCount',
                       color: AppTheme.safeGreen,
                     ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: _DialogStat(
-                      label: 'Hazards',
-                      value: '$_hazardCount',
+                      label: 'No',
+                      value: '$_noCount',
                       color: AppTheme.criticalRed,
                     ),
                   ),
@@ -379,7 +379,7 @@ class _WorkplaceInspectionScreenState extends State<WorkplaceInspectionScreen> {
               if (_naCount > 0) ...[
                 const SizedBox(height: 10),
                 Text(
-                  '$_naCount item(s) marked N/A',
+                  '$_naCount item(s) marked Not Applicable',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
@@ -413,7 +413,7 @@ class _WorkplaceInspectionScreenState extends State<WorkplaceInspectionScreen> {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final visible = _visibleQuestions;
-    final statusColor = _hazardCount > 0
+    final statusColor = _noCount > 0
         ? AppTheme.warningAmber
         : _answeredCount == visible.length && visible.isNotEmpty
             ? AppTheme.safeGreen
@@ -472,7 +472,7 @@ class _WorkplaceInspectionScreenState extends State<WorkplaceInspectionScreen> {
                               ),
                             ),
                             Text(
-                              '$_safeCount safe • $_hazardCount hazard • $_naCount N/A',
+                              '$_yesCount yes • $_noCount no • $_naCount not applicable',
                               style: textTheme.bodySmall?.copyWith(
                                 color: colors.onSurfaceVariant,
                                 fontWeight: FontWeight.w500,
@@ -684,28 +684,31 @@ class _QuestionCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(
+                  flex: 2,
                   child: _AnswerOptionButton(
-                    label: 'Safe',
+                    label: 'Yes',
                     icon: Icons.check_circle_outline_rounded,
-                    selected: selectedAnswer == InspectionAnswer.safe,
+                    selected: selectedAnswer == InspectionAnswer.yes,
                     activeColor: AppTheme.safeGreen,
-                    onTap: () => onAnswerChanged(InspectionAnswer.safe),
+                    onTap: () => onAnswerChanged(InspectionAnswer.yes),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
+                  flex: 2,
                   child: _AnswerOptionButton(
-                    label: 'Hazard',
-                    icon: Icons.warning_amber_rounded,
-                    selected: selectedAnswer == InspectionAnswer.hazard,
+                    label: 'No',
+                    icon: Icons.cancel_outlined,
+                    selected: selectedAnswer == InspectionAnswer.no,
                     activeColor: AppTheme.criticalRed,
-                    onTap: () => onAnswerChanged(InspectionAnswer.hazard),
+                    onTap: () => onAnswerChanged(InspectionAnswer.no),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
+                  flex: 3,
                   child: _AnswerOptionButton(
-                    label: 'N/A',
+                    label: 'Not Applicable',
                     icon: Icons.remove_circle_outline_rounded,
                     selected: selectedAnswer == InspectionAnswer.notApplicable,
                     activeColor: colors.outline,
@@ -715,7 +718,7 @@ class _QuestionCard extends StatelessWidget {
                 ),
               ],
             ),
-            if (selectedAnswer == InspectionAnswer.hazard) ...[
+            if (selectedAnswer == InspectionAnswer.no) ...[
               const SizedBox(height: 12),
               TextField(
                 controller: noteController,
@@ -784,20 +787,24 @@ class _AnswerOptionButton extends StatelessWidget {
               width: selected ? 1.5 : 1,
             ),
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 16, color: foreground),
-              const SizedBox(width: 5),
-              Text(
-                label,
-                style: TextStyle(
-                  color: foreground,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 15, color: foreground),
+                const SizedBox(width: 4),
+                Text(
+                  label,
+                  maxLines: 1,
+                  style: TextStyle(
+                    color: foreground,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

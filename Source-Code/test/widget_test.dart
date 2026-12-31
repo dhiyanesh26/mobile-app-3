@@ -357,12 +357,17 @@ void main() {
 
       await tester.enterText(find.byType(TextField).first, 'Warehouse Bay 2');
 
-      // Answer first question as Safe, second as Hazard
-      await tester.tap(find.text('Safe').first);
+      // Verify Yes, No, and Not Applicable options are rendered
+      expect(find.text('Yes'), findsWidgets);
+      expect(find.text('No'), findsWidgets);
+      expect(find.text('Not Applicable'), findsWidgets);
+
+      // Answer first question as Yes, second as No
+      await tester.tap(find.text('Yes').first);
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.text('Hazard').at(1));
-      await tester.tap(find.text('Hazard').at(1));
+      await tester.ensureVisible(find.text('No').at(1));
+      await tester.tap(find.text('No').at(1));
       await tester.pumpAndSettle();
 
       expect(
