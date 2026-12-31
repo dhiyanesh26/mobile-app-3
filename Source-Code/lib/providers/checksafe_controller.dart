@@ -17,6 +17,7 @@ class CheckSafeController extends ChangeNotifier {
   ThemeMode _themeMode = ThemeMode.system;
   String _searchQuery = '';
   CheckFilter _activeFilter = CheckFilter.all;
+  bool _hasSeenWelcome = false;
   bool _isLoaded = false;
 
   List<SafetyChecklist> get checklists => List.unmodifiable(_checklists);
@@ -24,6 +25,7 @@ class CheckSafeController extends ChangeNotifier {
   ThemeMode get themeMode => _themeMode;
   String get searchQuery => _searchQuery;
   CheckFilter get activeFilter => _activeFilter;
+  bool get hasSeenWelcome => _hasSeenWelcome;
   bool get isLoaded => _isLoaded;
 
   List<SafetyChecklist> get filteredChecklists {
@@ -71,6 +73,7 @@ class CheckSafeController extends ChangeNotifier {
       final storedLists = await _storage.loadChecklists();
       final storedLogs = await _storage.loadLogs();
       final storedTheme = await _storage.loadThemeMode();
+      final storedWelcome = await _storage.loadHasSeenWelcome();
 
       if (storedLists != null && storedLists.isNotEmpty) {
         _checklists = storedLists;
@@ -80,6 +83,9 @@ class CheckSafeController extends ChangeNotifier {
       }
       if (storedTheme != null) {
         _themeMode = storedTheme;
+      }
+      if (storedWelcome != null) {
+        _hasSeenWelcome = storedWelcome;
       }
     } catch (_) {
       // Keep default in-memory seed data if persistence is unavailable.
@@ -106,6 +112,13 @@ class CheckSafeController extends ChangeNotifier {
     _themeMode = mode;
     notifyListeners();
     await _persist(() => _storage.saveThemeMode(mode));
+  }
+
+  Future<void> completeWelcome() async {
+    if (_hasSeenWelcome) return;
+    _hasSeenWelcome = true;
+    notifyListeners();
+    await _persist(() => _storage.saveHasSeenWelcome(true));
   }
 
   Future<void> toggleItemCheck(String checklistId, String itemId) async {
@@ -251,6 +264,7 @@ class CheckSafeController extends ChangeNotifier {
     _searchQuery = '';
     _activeFilter = CheckFilter.all;
     _themeMode = ThemeMode.system;
+    _hasSeenWelcome = false;
     notifyListeners();
     await _persist(() => _storage.clearAll());
   }

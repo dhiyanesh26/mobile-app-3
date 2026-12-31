@@ -9,6 +9,7 @@ class StorageService {
   static const _checklistsKey = 'checksafe_checklists_v1';
   static const _logsKey = 'checksafe_logs_v1';
   static const _themeModeKey = 'checksafe_theme_mode_v1';
+  static const _hasSeenWelcomeKey = 'checksafe_has_seen_welcome_v1';
 
   Future<List<SafetyChecklist>?> loadChecklists() async {
     final prefs = await SharedPreferences.getInstance();
@@ -60,10 +61,21 @@ class StorageService {
     await prefs.setString(_themeModeKey, mode.name);
   }
 
+  Future<bool?> loadHasSeenWelcome() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_hasSeenWelcomeKey);
+  }
+
+  Future<void> saveHasSeenWelcome(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_hasSeenWelcomeKey, value);
+  }
+
   Future<void> clearAll() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_checklistsKey);
     await prefs.remove(_logsKey);
     await prefs.remove(_themeModeKey);
+    await prefs.remove(_hasSeenWelcomeKey);
   }
 }

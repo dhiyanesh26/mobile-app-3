@@ -32,8 +32,9 @@ void main() {
     });
   });
 
-  group('SplashScreen', () {
-    testWidgets('shows CheckSafe logo, name, tagline, then enters app', (tester) async {
+  group('Splash & Welcome flow', () {
+    testWidgets('shows splash, then welcome screen, then enters app on Get Started',
+        (tester) async {
       final controller = CheckSafeController();
       await tester.pumpWidget(
         CheckSafeApp(
@@ -48,10 +49,18 @@ void main() {
       expect(find.text('Check smart. Stay protected.'), findsOneWidget);
       expect(find.text('Offline-first • Local & Secure'), findsOneWidget);
 
-      // Advance past splash duration and AnimatedSwitcher cross-fade
+      // Advance past splash duration and cross-fade into WelcomeScreen
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();
 
+      expect(find.text('Your Workplace Safety Partner'), findsOneWidget);
+      expect(find.text('Get Started'), findsOneWidget);
+
+      // Tap Get Started to enter dashboard
+      await tester.tap(find.text('Get Started'));
+      await tester.pumpAndSettle();
+
+      expect(controller.hasSeenWelcome, isTrue);
       expect(find.text('Safety Readiness'), findsOneWidget);
     });
   });
@@ -60,7 +69,11 @@ void main() {
     testWidgets('renders CheckSafe dashboard and navigation tabs', (tester) async {
       final controller = CheckSafeController();
       await tester.pumpWidget(
-        CheckSafeApp(controller: controller, showSplash: false),
+        CheckSafeApp(
+          controller: controller,
+          showSplash: false,
+          showWelcome: false,
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -75,7 +88,11 @@ void main() {
     testWidgets('navigates across tabs cleanly', (tester) async {
       final controller = CheckSafeController();
       await tester.pumpWidget(
-        CheckSafeApp(controller: controller, showSplash: false),
+        CheckSafeApp(
+          controller: controller,
+          showSplash: false,
+          showWelcome: false,
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -97,7 +114,11 @@ void main() {
       final initialLogs = controller.logs.length;
 
       await tester.pumpWidget(
-        CheckSafeApp(controller: controller, showSplash: false),
+        CheckSafeApp(
+          controller: controller,
+          showSplash: false,
+          showWelcome: false,
+        ),
       );
       await tester.pumpAndSettle();
 
