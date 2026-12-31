@@ -18,6 +18,7 @@ class CheckSafeController extends ChangeNotifier {
   String _searchQuery = '';
   CheckFilter _activeFilter = CheckFilter.all;
   bool _hasSeenWelcome = false;
+  String? _userEmail;
   bool _isLoaded = false;
 
   List<SafetyChecklist> get checklists => List.unmodifiable(_checklists);
@@ -26,6 +27,8 @@ class CheckSafeController extends ChangeNotifier {
   String get searchQuery => _searchQuery;
   CheckFilter get activeFilter => _activeFilter;
   bool get hasSeenWelcome => _hasSeenWelcome;
+  String? get userEmail => _userEmail;
+  bool get isLoggedIn => _userEmail != null && _userEmail!.isNotEmpty;
   bool get isLoaded => _isLoaded;
 
   List<SafetyChecklist> get filteredChecklists {
@@ -74,6 +77,7 @@ class CheckSafeController extends ChangeNotifier {
       final storedLogs = await _storage.loadLogs();
       final storedTheme = await _storage.loadThemeMode();
       final storedWelcome = await _storage.loadHasSeenWelcome();
+      final storedEmail = await _storage.loadUserEmail();
 
       if (storedLists != null && storedLists.isNotEmpty) {
         _checklists = storedLists;
@@ -86,6 +90,9 @@ class CheckSafeController extends ChangeNotifier {
       }
       if (storedWelcome != null) {
         _hasSeenWelcome = storedWelcome;
+      }
+      if (storedEmail != null && storedEmail.isNotEmpty) {
+        _userEmail = storedEmail;
       }
     } catch (_) {
       // Keep default in-memory seed data if persistence is unavailable.
@@ -119,6 +126,23 @@ class CheckSafeController extends ChangeNotifier {
     _hasSeenWelcome = true;
     notifyListeners();
     await _persist(() => _storage.saveHasSeenWelcome(true));
+  }
+
+  Future<void> login(String email) async {
+    final normalized = email.trim().toLowerCase();
+    _userEmail = normalized;
+    _hasSeenWelcome = true;
+    notifyListeners();
+    await _persist(() async {
+      await _storage.saveUserEmail(normalized);
+      await _storage.saveHasSeenWelcome(true);
+    });
+  }
+
+  Future<void> logout() async {
+    _userEmail = null;
+    notifyListeners();
+    await _persist(() => _storage.saveUserEmail(null));
   }
 
   Future<void> toggleItemCheck(String checklistId, String itemId) async {
@@ -265,6 +289,7 @@ class CheckSafeController extends ChangeNotifier {
     _activeFilter = CheckFilter.all;
     _themeMode = ThemeMode.system;
     _hasSeenWelcome = false;
+    _userEmail = null;
     notifyListeners();
     await _persist(() => _storage.clearAll());
   }

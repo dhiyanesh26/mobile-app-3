@@ -3,9 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import '../providers/checksafe_controller.dart';
 
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key, required this.controller});
+  const SettingsScreen({
+    super.key,
+    required this.controller,
+    this.onSignOut,
+  });
 
   final CheckSafeController controller;
+  final VoidCallback? onSignOut;
 
   Future<void> _confirmReset(BuildContext context) async {
     final confirmed = await showDialog<bool>(
@@ -123,6 +128,14 @@ class SettingsScreen extends StatelessWidget {
           Card(
             child: Column(
               children: [
+                if (controller.userEmail != null) ...[
+                  ListTile(
+                    leading: Icon(Icons.person_outline_rounded, color: colors.primary),
+                    title: const Text('Signed In'),
+                    subtitle: Text(controller.userEmail!),
+                  ),
+                  Divider(height: 1, color: colors.outlineVariant.withValues(alpha: 0.4)),
+                ],
                 ListTile(
                   leading: Icon(Icons.checklist_rounded, color: colors.primary),
                   title: const Text('Local Storage Summary'),
@@ -137,6 +150,15 @@ class SettingsScreen extends StatelessWidget {
                   subtitle: const Text('Restore default starter checklists and logs'),
                   onTap: () => _confirmReset(context),
                 ),
+                if (onSignOut != null) ...[
+                  Divider(height: 1, color: colors.outlineVariant.withValues(alpha: 0.4)),
+                  ListTile(
+                    leading: Icon(Icons.logout_rounded, color: colors.primary),
+                    title: const Text('Sign Out'),
+                    subtitle: const Text('Return to the CheckSafe login screen'),
+                    onTap: onSignOut,
+                  ),
+                ],
                 Divider(height: 1, color: colors.outlineVariant.withValues(alpha: 0.4)),
                 ListTile(
                   leading: Icon(Icons.verified_user_rounded, color: colors.primary),

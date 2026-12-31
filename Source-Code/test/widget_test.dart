@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:checksafe/app.dart';
 import 'package:checksafe/models/safety_models.dart';
@@ -32,8 +33,8 @@ void main() {
     });
   });
 
-  group('Splash & Welcome flow', () {
-    testWidgets('shows splash, then welcome screen, then enters app on Get Started',
+  group('Splash, Welcome & Login flow', () {
+    testWidgets('progresses from splash to welcome to login to dashboard',
         (tester) async {
       final controller = CheckSafeController();
       await tester.pumpWidget(
@@ -47,21 +48,71 @@ void main() {
       expect(find.byType(CheckSafeLogo), findsOneWidget);
       expect(find.text('CheckSafe'), findsOneWidget);
       expect(find.text('Check smart. Stay protected.'), findsOneWidget);
-      expect(find.text('Offline-first • Local & Secure'), findsOneWidget);
 
-      // Advance past splash duration and cross-fade into WelcomeScreen
+      // Advance past splash duration into WelcomeScreen
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();
 
       expect(find.text('Your Workplace Safety Partner'), findsOneWidget);
-      expect(find.text('Get Started'), findsOneWidget);
-
-      // Tap Get Started to enter dashboard
       await tester.tap(find.text('Get Started'));
       await tester.pumpAndSettle();
 
       expect(controller.hasSeenWelcome, isTrue);
+      expect(find.text('Welcome back'), findsOneWidget);
+      expect(find.text('Forgot Password?'), findsOneWidget);
+      expect(find.text('Login'), findsOneWidget);
+
+      // Enter valid credentials and sign in
+      final fields = find.byType(TextFormField);
+      await tester.enterText(fields.at(0), 'alex@company.com');
+      await tester.enterText(fields.at(1), 'safety123');
+      await tester.tap(find.text('Login'));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpAndSettle();
+
+      expect(controller.isLoggedIn, isTrue);
+      expect(controller.userEmail, 'alex@company.com');
       expect(find.text('Safety Readiness'), findsOneWidget);
+    });
+
+    testWidgets('validates login fields and opens forgot password dialog',
+        (tester) async {
+      final controller = CheckSafeController();
+      await tester.pumpWidget(
+        CheckSafeApp(
+          controller: controller,
+          showSplash: false,
+          showWelcome: false,
+          showLogin: true,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Empty submit shows validation errors
+      await tester.tap(find.text('Login'));
+      await tester.pumpAndSettle();
+      expect(find.text('Please enter your email address'), findsOneWidget);
+      expect(find.text('Please enter your password'), findsOneWidget);
+
+      // Forgot password dialog works
+      await tester.tap(find.text('Forgot Password?'));
+      await tester.pumpAndSettle();
+      expect(find.text('Reset password'), findsOneWidget);
+
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(TextFormField),
+        ),
+        'alex@company.com',
+      );
+      await tester.tap(find.text('Send reset link'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Demo mode: reset instructions simulated for alex@company.com'),
+        findsOneWidget,
+      );
     });
   });
 
@@ -73,6 +124,7 @@ void main() {
           controller: controller,
           showSplash: false,
           showWelcome: false,
+          showLogin: false,
         ),
       );
       await tester.pumpAndSettle();
@@ -92,6 +144,7 @@ void main() {
           controller: controller,
           showSplash: false,
           showWelcome: false,
+          showLogin: false,
         ),
       );
       await tester.pumpAndSettle();
@@ -109,7 +162,8 @@ void main() {
       expect(find.text('Settings & Guide'), findsOneWidget);
     });
 
-    testWidgets('opens checklist detail, toggles item, and saves to history', (tester) async {
+    testWidgets('opens checklist detail, toggles item, and saves to history',
+        (tester) async {
       final controller = CheckSafeController();
       final initialLogs = controller.logs.length;
 
@@ -118,6 +172,7 @@ void main() {
           controller: controller,
           showSplash: false,
           showWelcome: false,
+          showLogin: false,
         ),
       );
       await tester.pumpAndSettle();

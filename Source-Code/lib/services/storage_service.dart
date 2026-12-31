@@ -10,6 +10,7 @@ class StorageService {
   static const _logsKey = 'checksafe_logs_v1';
   static const _themeModeKey = 'checksafe_theme_mode_v1';
   static const _hasSeenWelcomeKey = 'checksafe_has_seen_welcome_v1';
+  static const _userEmailKey = 'checksafe_user_email_v1';
 
   Future<List<SafetyChecklist>?> loadChecklists() async {
     final prefs = await SharedPreferences.getInstance();
@@ -71,11 +72,26 @@ class StorageService {
     await prefs.setBool(_hasSeenWelcomeKey, value);
   }
 
+  Future<String?> loadUserEmail() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_userEmailKey);
+  }
+
+  Future<void> saveUserEmail(String? email) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (email == null || email.isEmpty) {
+      await prefs.remove(_userEmailKey);
+    } else {
+      await prefs.setString(_userEmailKey, email);
+    }
+  }
+
   Future<void> clearAll() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_checklistsKey);
     await prefs.remove(_logsKey);
     await prefs.remove(_themeModeKey);
     await prefs.remove(_hasSeenWelcomeKey);
+    await prefs.remove(_userEmailKey);
   }
 }

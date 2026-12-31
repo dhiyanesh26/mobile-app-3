@@ -6,6 +6,7 @@ import 'screens/checklist_detail_screen.dart';
 import 'screens/checks_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/home_screen.dart';
+import 'screens/login_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/welcome_screen.dart';
@@ -17,12 +18,14 @@ class CheckSafeApp extends StatefulWidget {
     this.controller,
     this.showSplash = true,
     this.showWelcome,
+    this.showLogin,
     this.splashDuration = const Duration(milliseconds: 2400),
   });
 
   final CheckSafeController? controller;
   final bool showSplash;
   final bool? showWelcome;
+  final bool? showLogin;
   final Duration splashDuration;
 
   @override
@@ -34,6 +37,7 @@ class _CheckSafeAppState extends State<CheckSafeApp> {
   late final bool _ownsController;
   late bool _showSplash;
   late bool _showWelcome;
+  late bool _showLogin;
   int _selectedIndex = 0;
 
   @override
@@ -43,6 +47,7 @@ class _CheckSafeAppState extends State<CheckSafeApp> {
     _controller = widget.controller ?? CheckSafeController();
     _showSplash = widget.showSplash;
     _showWelcome = widget.showWelcome ?? !_controller.hasSeenWelcome;
+    _showLogin = widget.showLogin ?? !_controller.isLoggedIn;
     _controller.load();
   }
 
@@ -59,13 +64,36 @@ class _CheckSafeAppState extends State<CheckSafeApp> {
     setState(() {
       _showSplash = false;
       _showWelcome = widget.showWelcome ?? !_controller.hasSeenWelcome;
+      _showLogin = widget.showLogin ?? !_controller.isLoggedIn;
     });
   }
 
   void _handleGetStarted() {
     if (!mounted) return;
     _controller.completeWelcome();
-    setState(() => _showWelcome = false);
+    setState(() {
+      _showWelcome = false;
+      _showLogin = widget.showLogin ?? !_controller.isLoggedIn;
+    });
+  }
+
+  void _handleLoginSuccess(String email) {
+    if (!mounted) return;
+    _controller.login(email);
+    setState(() {
+      _showWelcome = false;
+      _showLogin = false;
+      _selectedIndex = 0;
+    });
+  }
+
+  Future<void> _handleSignOut() async {
+    await _controller.logout();
+    if (!mounted) return;
+    setState(() {
+      _showLogin = true;
+      _selectedIndex = 0;
+    });
   }
 
   void _openChecklist(BuildContext context, SafetyChecklist checklist) {
@@ -96,6 +124,11 @@ class _CheckSafeAppState extends State<CheckSafeApp> {
             key: const ValueKey('welcome'),
             onGetStarted: _handleGetStarted,
           );
+        } else if (_showLogin) {
+          activeScreen = LoginScreen(
+            key: const ValueKey('login'),
+            onLoginSuccess: _handleLoginSuccess,
+          );
         } else {
           activeScreen = Builder(
             key: const ValueKey('main-shell'),
@@ -114,7 +147,10 @@ class _CheckSafeAppState extends State<CheckSafeApp> {
                       _openChecklist(navigatorContext, list),
                 ),
                 HistoryScreen(controller: _controller),
-                SettingsScreen(controller: _controller),
+                SettingsScreen(
+                  controller: _controller,
+                  onSignOut: _handleSignOut,
+                ),
               ];
 
               return Scaffold(
