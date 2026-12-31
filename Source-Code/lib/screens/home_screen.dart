@@ -31,6 +31,27 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onOpenHistory;
   final ValueChanged<SafetyChecklist> onOpenChecklist;
 
+  String _greetingName() {
+    final name = controller.userName?.trim() ?? '';
+    if (name.isNotEmpty) return name;
+
+    final email = controller.userEmail?.trim() ?? '';
+    if (email.contains('@')) {
+      final local =
+          email.split('@').first.replaceAll(RegExp(r'[._-]+'), ' ').trim();
+      if (local.isNotEmpty) {
+        return local
+            .split(RegExp(r'\s+'))
+            .map(
+              (part) =>
+                  part[0].toUpperCase() + part.substring(1).toLowerCase(),
+            )
+            .join(' ');
+      }
+    }
+    return '';
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -39,54 +60,34 @@ class HomeScreen extends StatelessWidget {
 
     final priorityLists = controller.checklists.take(2).toList();
     final recentLogs = controller.logs.take(3).toList();
-    final firstName = (controller.userName?.trim().isNotEmpty ?? false)
-        ? controller.userName!.trim().split(RegExp(r'\s+')).first
-        : null;
+    final greetingName = _greetingName();
 
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
         children: [
-          // Top branded header with theme toggle & profile shortcut
+          // Top branded bar with theme toggle & profile shortcut
           Row(
             children: [
               Container(
-                width: 42,
-                height: 42,
+                width: 40,
+                height: 40,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: colors.primaryContainer.withValues(alpha: 0.75),
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(13),
                 ),
-                child: const CheckSafeLogo(size: 28, showGlow: false),
+                child: const CheckSafeLogo(size: 26, showGlow: false),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'CheckSafe',
-                      style: textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.5,
-                        height: 1.05,
-                      ),
-                    ),
-                    Text(
-                      firstName != null
-                          ? 'Hello, $firstName • Stay safe today'
-                          : 'Your workplace safety partner',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: colors.onSurfaceVariant,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
+              const SizedBox(width: 10),
+              Text(
+                'CheckSafe',
+                style: textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.4,
                 ),
               ),
+              const Spacer(),
               IconButton.filledTonal(
                 onPressed: () => controller.setThemeMode(
                   isDark ? ThemeMode.light : ThemeMode.dark,
@@ -105,7 +106,30 @@ class HomeScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
+
+          // Prominent personalized welcome message at the top of the dashboard
+          Text(
+            greetingName.isNotEmpty
+                ? 'Welcome, $greetingName!'
+                : 'Welcome to CheckSafe!',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.5,
+              height: 1.15,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Your workplace safety partner — ready for today\'s checks.',
+            style: textTheme.bodyMedium?.copyWith(
+              color: colors.onSurfaceVariant,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 18),
 
           // Hero readiness score card
           SafetyScoreCard(

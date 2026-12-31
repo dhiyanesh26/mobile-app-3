@@ -72,6 +72,7 @@ void main() {
 
       expect(controller.isLoggedIn, isTrue);
       expect(controller.userEmail, 'alex@company.com');
+      expect(find.text('Welcome, Alex!'), findsOneWidget);
       expect(find.text('Safety Readiness'), findsOneWidget);
     });
 
@@ -161,6 +162,7 @@ void main() {
       expect(controller.userName, 'Maya Patel');
       expect(controller.userEmail, 'maya@company.com');
       expect(controller.userPhone, '+1 555 234 5678');
+      expect(find.text('Welcome, Maya Patel!'), findsOneWidget);
       expect(find.text('Safety Readiness'), findsOneWidget);
     });
   });
