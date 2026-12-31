@@ -9,6 +9,76 @@ enum InspectionAnswer {
   notApplicable,
 }
 
+enum InspectionCategory {
+  fireSafety,
+  electricalSafety,
+  firstAid,
+  workplaceCleanliness,
+  emergencyExits,
+}
+
+extension InspectionCategoryX on InspectionCategory {
+  String get label {
+    switch (this) {
+      case InspectionCategory.fireSafety:
+        return 'Fire Safety';
+      case InspectionCategory.electricalSafety:
+        return 'Electrical Safety';
+      case InspectionCategory.firstAid:
+        return 'First Aid';
+      case InspectionCategory.workplaceCleanliness:
+        return 'Workplace Cleanliness';
+      case InspectionCategory.emergencyExits:
+        return 'Emergency Exits';
+    }
+  }
+
+  String get subtitle {
+    switch (this) {
+      case InspectionCategory.fireSafety:
+        return 'Extinguishers, alarms & fire risks';
+      case InspectionCategory.electricalSafety:
+        return 'Cords, panels & outlet condition';
+      case InspectionCategory.firstAid:
+        return 'Kits, supplies & emergency access';
+      case InspectionCategory.workplaceCleanliness:
+        return 'Floors, clutter & safe lighting';
+      case InspectionCategory.emergencyExits:
+        return 'Exit signs, doors & clear routes';
+    }
+  }
+
+  IconData get icon {
+    switch (this) {
+      case InspectionCategory.fireSafety:
+        return Icons.local_fire_department_rounded;
+      case InspectionCategory.electricalSafety:
+        return Icons.electrical_services_rounded;
+      case InspectionCategory.firstAid:
+        return Icons.medical_services_rounded;
+      case InspectionCategory.workplaceCleanliness:
+        return Icons.cleaning_services_rounded;
+      case InspectionCategory.emergencyExits:
+        return Icons.exit_to_app_rounded;
+    }
+  }
+
+  Color get color {
+    switch (this) {
+      case InspectionCategory.fireSafety:
+        return const Color(0xFFDC2626);
+      case InspectionCategory.electricalSafety:
+        return const Color(0xFFD97706);
+      case InspectionCategory.firstAid:
+        return const Color(0xFF0284C7);
+      case InspectionCategory.workplaceCleanliness:
+        return const Color(0xFF0F766E);
+      case InspectionCategory.emergencyExits:
+        return const Color(0xFF4F46E5);
+    }
+  }
+}
+
 class _InspectionQuestion {
   const _InspectionQuestion({
     required this.id,
@@ -19,7 +89,7 @@ class _InspectionQuestion {
   });
 
   final String id;
-  final String category;
+  final InspectionCategory category;
   final String question;
   final String guidance;
   final IconData icon;
@@ -29,9 +99,11 @@ class WorkplaceInspectionScreen extends StatefulWidget {
   const WorkplaceInspectionScreen({
     super.key,
     required this.controller,
+    this.initialCategory,
   });
 
   final CheckSafeController controller;
+  final InspectionCategory? initialCategory;
 
   @override
   State<WorkplaceInspectionScreen> createState() =>
@@ -40,85 +112,96 @@ class WorkplaceInspectionScreen extends StatefulWidget {
 
 class _WorkplaceInspectionScreenState extends State<WorkplaceInspectionScreen> {
   static const List<_InspectionQuestion> _questions = [
-    _InspectionQuestion(
-      id: 'fire-exits',
-      category: 'Fire & Emergency',
-      question: 'Are all emergency exits clearly marked and unobstructed?',
-      guidance: 'Check exit doors, hallways, and glowing signage.',
-      icon: Icons.exit_to_app_rounded,
-    ),
+    // Fire Safety
     _InspectionQuestion(
       id: 'fire-extinguisher',
-      category: 'Fire & Emergency',
+      category: InspectionCategory.fireSafety,
       question: 'Are fire extinguishers accessible with gauges in the green?',
       guidance: 'Verify pressure gauge, safety pin, and current tag date.',
       icon: Icons.local_fire_department_rounded,
     ),
     _InspectionQuestion(
+      id: 'fire-alarms',
+      category: InspectionCategory.fireSafety,
+      question: 'Are fire alarms and smoke detectors clear and operational?',
+      guidance: 'Confirm pull stations are unobstructed and test dates are valid.',
+      icon: Icons.notifications_active_rounded,
+    ),
+
+    // Electrical Safety
+    _InspectionQuestion(
       id: 'electrical-cords',
-      category: 'Electrical & Equipment',
+      category: InspectionCategory.electricalSafety,
       question: 'Are cords, outlets, and guards free from visible damage?',
       guidance: 'Look for frayed cables, exposed wiring, or missing covers.',
       icon: Icons.electrical_services_rounded,
     ),
     _InspectionQuestion(
       id: 'power-strips',
-      category: 'Electrical & Equipment',
-      question: 'Are work areas free from overloaded strips and unsafe setups?',
-      guidance: 'Ensure no daisy-chained extension cords or blocked panels.',
+      category: InspectionCategory.electricalSafety,
+      question: 'Are work areas free from overloaded strips and blocked panels?',
+      guidance: 'Ensure no daisy-chained extension cords or obstructed breakers.',
       icon: Icons.power_rounded,
     ),
+
+    // First Aid
     _InspectionQuestion(
-      id: 'floors-walkways',
-      category: 'Housekeeping',
-      question: 'Are walkways and floors clean, dry, and free of trip hazards?',
-      guidance: 'Check for spills, loose cables, clutter, or uneven mats.',
-      icon: Icons.cleaning_services_rounded,
-    ),
-    _InspectionQuestion(
-      id: 'lighting',
-      category: 'Housekeeping',
-      question: 'Is lighting adequate across workspaces and stairwells?',
-      guidance: 'Identify flickering tubes, burnt bulbs, or dark corners.',
-      icon: Icons.wb_incandescent_rounded,
-    ),
-    _InspectionQuestion(
-      id: 'ppe',
-      category: 'PPE & Chemicals',
-      question: 'Is required PPE available, maintained, and worn properly?',
-      guidance: 'Helmets, gloves, goggles, masks, or hearing protection.',
-      icon: Icons.security_rounded,
-    ),
-    _InspectionQuestion(
-      id: 'chemicals',
-      category: 'PPE & Chemicals',
-      question: 'Are chemical containers labeled, sealed, and safely stored?',
-      guidance: 'Confirm Safety Data Sheets (SDS) are accessible nearby.',
-      icon: Icons.science_rounded,
-    ),
-    _InspectionQuestion(
-      id: 'first-aid',
-      category: 'Health & Ergonomics',
+      id: 'first-aid-kit',
+      category: InspectionCategory.firstAid,
       question: 'Is the first-aid kit fully stocked and easy to locate?',
       guidance: 'Check bandages, antiseptic, eye wash, and expiry dates.',
       icon: Icons.medical_services_rounded,
     ),
     _InspectionQuestion(
-      id: 'ergonomics',
-      category: 'Health & Ergonomics',
-      question: 'Are workstations and lifting aids safe to prevent strain?',
-      guidance: 'Ensure proper posture support, trolleys, or team-lift signs.',
-      icon: Icons.accessibility_new_rounded,
+      id: 'first-aid-info',
+      category: InspectionCategory.firstAid,
+      question: 'Are emergency contacts and trained first-aiders clearly posted?',
+      guidance: 'Verify signage is visible in common work areas.',
+      icon: Icons.contact_emergency_rounded,
+    ),
+
+    // Workplace Cleanliness
+    _InspectionQuestion(
+      id: 'floors-walkways',
+      category: InspectionCategory.workplaceCleanliness,
+      question: 'Are walkways and floors clean, dry, and free of trip hazards?',
+      guidance: 'Check for spills, loose cables, clutter, or uneven mats.',
+      icon: Icons.cleaning_services_rounded,
+    ),
+    _InspectionQuestion(
+      id: 'waste-lighting',
+      category: InspectionCategory.workplaceCleanliness,
+      question: 'Are waste bins managed and workspaces adequately lit?',
+      guidance: 'Look for overflowing bins, obstructed aisles, or dim corners.',
+      icon: Icons.wb_incandescent_rounded,
+    ),
+
+    // Emergency Exits
+    _InspectionQuestion(
+      id: 'exit-routes',
+      category: InspectionCategory.emergencyExits,
+      question: 'Are all emergency exits clearly marked and unobstructed?',
+      guidance: 'Check exit doors, hallways, and illuminated signage.',
+      icon: Icons.exit_to_app_rounded,
+    ),
+    _InspectionQuestion(
+      id: 'exit-doors',
+      category: InspectionCategory.emergencyExits,
+      question: 'Do exit doors open freely from the inside without keys?',
+      guidance: 'Ensure push bars work smoothly and doors are never locked shut.',
+      icon: Icons.door_front_door_outlined,
     ),
   ];
 
   final _areaController = TextEditingController();
   final Map<String, InspectionAnswer> _answers = {};
   final Map<String, TextEditingController> _noteControllers = {};
+  InspectionCategory? _selectedCategory;
 
   @override
   void initState() {
     super.initState();
+    _selectedCategory = widget.initialCategory;
     for (final q in _questions) {
       _noteControllers[q.id] = TextEditingController();
     }
@@ -133,16 +216,28 @@ class _WorkplaceInspectionScreenState extends State<WorkplaceInspectionScreen> {
     super.dispose();
   }
 
-  int get _answeredCount => _answers.length;
+  List<_InspectionQuestion> get _visibleQuestions {
+    if (_selectedCategory == null) return _questions;
+    return _questions
+        .where((q) => q.category == _selectedCategory)
+        .toList();
+  }
 
-  int get _safeCount =>
-      _answers.values.where((a) => a == InspectionAnswer.safe).length;
+  int get _answeredCount => _visibleQuestions
+      .where((q) => _answers.containsKey(q.id))
+      .length;
 
-  int get _hazardCount =>
-      _answers.values.where((a) => a == InspectionAnswer.hazard).length;
+  int get _safeCount => _visibleQuestions
+      .where((q) => _answers[q.id] == InspectionAnswer.safe)
+      .length;
 
-  int get _naCount =>
-      _answers.values.where((a) => a == InspectionAnswer.notApplicable).length;
+  int get _hazardCount => _visibleQuestions
+      .where((q) => _answers[q.id] == InspectionAnswer.hazard)
+      .length;
+
+  int get _naCount => _visibleQuestions
+      .where((q) => _answers[q.id] == InspectionAnswer.notApplicable)
+      .length;
 
   int get _applicableCount => _safeCount + _hazardCount;
 
@@ -150,8 +245,9 @@ class _WorkplaceInspectionScreenState extends State<WorkplaceInspectionScreen> {
       ? 0
       : ((_safeCount / _applicableCount) * 100).round();
 
-  double get _progress =>
-      _questions.isEmpty ? 0 : _answeredCount / _questions.length;
+  double get _progress => _visibleQuestions.isEmpty
+      ? 0
+      : _answeredCount / _visibleQuestions.length;
 
   void _resetForm() {
     setState(() {
@@ -166,6 +262,7 @@ class _WorkplaceInspectionScreenState extends State<WorkplaceInspectionScreen> {
   Future<void> _submitInspection() async {
     FocusScope.of(context).unfocus();
 
+    final questions = _visibleQuestions;
     if (_answeredCount == 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -175,7 +272,7 @@ class _WorkplaceInspectionScreenState extends State<WorkplaceInspectionScreen> {
       return;
     }
 
-    final remaining = _questions.length - _answeredCount;
+    final remaining = questions.length - _answeredCount;
     if (remaining > 0) {
       final proceed = await showDialog<bool>(
         context: context,
@@ -200,15 +297,25 @@ class _WorkplaceInspectionScreenState extends State<WorkplaceInspectionScreen> {
     }
 
     final hazardNotes = <String>[];
-    for (final q in _questions) {
+    for (final q in questions) {
       if (_answers[q.id] == InspectionAnswer.hazard) {
         final note = _noteControllers[q.id]?.text.trim() ?? '';
-        hazardNotes.add(note.isNotEmpty ? '${q.category}: $note' : q.question);
+        hazardNotes.add(
+          note.isNotEmpty ? '${q.category.label}: $note' : q.question,
+        );
       }
     }
 
+    final areaText = _areaController.text.trim();
+    final combinedArea = switch ((_selectedCategory, areaText.isNotEmpty)) {
+      (final cat?, true) => '${cat.label} • $areaText',
+      (final cat?, false) => cat.label,
+      (null, true) => areaText,
+      (null, false) => '',
+    };
+
     final entry = await widget.controller.recordWorkplaceInspection(
-      areaName: _areaController.text,
+      areaName: combinedArea,
       safeCount: _safeCount,
       hazardCount: _hazardCount,
       applicableCount: _applicableCount,
@@ -305,15 +412,20 @@ class _WorkplaceInspectionScreenState extends State<WorkplaceInspectionScreen> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final visible = _visibleQuestions;
     final statusColor = _hazardCount > 0
         ? AppTheme.warningAmber
-        : _answeredCount == _questions.length
+        : _answeredCount == visible.length && visible.isNotEmpty
             ? AppTheme.safeGreen
-            : colors.primary;
+            : _selectedCategory?.color ?? colors.primary;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Workplace Inspection'),
+        title: Text(
+          _selectedCategory != null
+              ? _selectedCategory!.label
+              : 'Workplace Inspection',
+        ),
         actions: [
           IconButton(
             tooltip: 'Reset answers',
@@ -342,7 +454,8 @@ class _WorkplaceInspectionScreenState extends State<WorkplaceInspectionScreen> {
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: Icon(
-                          Icons.health_and_safety_rounded,
+                          _selectedCategory?.icon ??
+                              Icons.health_and_safety_rounded,
                           color: statusColor,
                           size: 24,
                         ),
@@ -353,7 +466,7 @@ class _WorkplaceInspectionScreenState extends State<WorkplaceInspectionScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              '$_answeredCount of ${_questions.length} answered',
+                              '$_answeredCount of ${visible.length} answered',
                               style: textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w800,
                               ),
@@ -393,6 +506,51 @@ class _WorkplaceInspectionScreenState extends State<WorkplaceInspectionScreen> {
           ),
           const SizedBox(height: 14),
 
+          // Category filter chips
+          SizedBox(
+            height: 42,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: FilterChip(
+                    label: const Text('All'),
+                    selected: _selectedCategory == null,
+                    showCheckmark: false,
+                    onSelected: (_) => setState(() => _selectedCategory = null),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                  ),
+                ),
+                for (final category in InspectionCategory.values)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: FilterChip(
+                      avatar: Icon(
+                        category.icon,
+                        size: 16,
+                        color: _selectedCategory == category
+                            ? category.color
+                            : colors.onSurfaceVariant,
+                      ),
+                      label: Text(category.label),
+                      selected: _selectedCategory == category,
+                      showCheckmark: false,
+                      selectedColor: category.color.withValues(alpha: 0.16),
+                      onSelected: (_) =>
+                          setState(() => _selectedCategory = category),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+
           // Optional workplace area/location input
           TextField(
             controller: _areaController,
@@ -413,14 +571,14 @@ class _WorkplaceInspectionScreenState extends State<WorkplaceInspectionScreen> {
           ),
           const SizedBox(height: 10),
 
-          for (int i = 0; i < _questions.length; i++) ...[
+          for (int i = 0; i < visible.length; i++) ...[
             _QuestionCard(
               index: i + 1,
-              question: _questions[i],
-              selectedAnswer: _answers[_questions[i].id],
-              noteController: _noteControllers[_questions[i].id]!,
+              question: visible[i],
+              selectedAnswer: _answers[visible[i].id],
+              noteController: _noteControllers[visible[i].id]!,
               onAnswerChanged: (answer) => setState(() {
-                _answers[_questions[i].id] = answer;
+                _answers[visible[i].id] = answer;
               }),
             ),
             const SizedBox(height: 12),
@@ -440,9 +598,9 @@ class _WorkplaceInspectionScreenState extends State<WorkplaceInspectionScreen> {
             ),
             icon: const Icon(Icons.verified_rounded),
             label: Text(
-              _answeredCount == _questions.length
+              _answeredCount == visible.length
                   ? 'Submit Inspection'
-                  : 'Submit Inspection ($_answeredCount/${_questions.length})',
+                  : 'Submit Inspection ($_answeredCount/${visible.length})',
             ),
           ),
         ),
@@ -470,6 +628,7 @@ class _QuestionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final catColor = question.category.color;
 
     return Card(
       child: Padding(
@@ -484,10 +643,10 @@ class _QuestionCard extends StatelessWidget {
                   width: 38,
                   height: 38,
                   decoration: BoxDecoration(
-                    color: colors.primaryContainer.withValues(alpha: 0.72),
+                    color: catColor.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(question.icon, size: 20, color: colors.primary),
+                  child: Icon(question.icon, size: 20, color: catColor),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -495,9 +654,9 @@ class _QuestionCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Q$index • ${question.category}',
+                        'Q$index • ${question.category.label}',
                         style: textTheme.labelSmall?.copyWith(
-                          color: colors.primary,
+                          color: catColor,
                           fontWeight: FontWeight.w700,
                         ),
                       ),

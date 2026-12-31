@@ -225,7 +225,7 @@ void main() {
       await tester.ensureVisible(find.text('Safety Inspection'));
       await tester.tap(find.text('Safety Inspection'));
       await tester.pumpAndSettle();
-      expect(find.text('Inspection Areas'), findsOneWidget);
+      expect(find.text('Inspection Categories'), findsOneWidget);
 
       await tester.tap(find.text('Home'));
       await tester.pumpAndSettle();
@@ -268,8 +268,12 @@ void main() {
 
       final navBar = find.byType(NavigationBar);
 
+      await tester.tap(find.text('Home'));
+      await tester.pumpAndSettle();
+
       await tester.tap(find.descendant(of: navBar, matching: find.text('Inspections')));
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Inspection Areas'), 200);
       expect(find.text('Inspection Areas'), findsOneWidget);
 
       await tester.tap(find.descendant(of: navBar, matching: find.text('Checklist')));
@@ -335,6 +339,16 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      // Verify all five inspection categories are shown
+      expect(find.text('Inspection Categories'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Emergency Exits'), 150);
+      expect(find.text('Fire Safety'), findsOneWidget);
+      expect(find.text('Electrical Safety'), findsOneWidget);
+      expect(find.text('First Aid'), findsOneWidget);
+      expect(find.text('Workplace Cleanliness'), findsOneWidget);
+      expect(find.text('Emergency Exits'), findsOneWidget);
+
+      await tester.scrollUntilVisible(find.text('Start Safety Inspection'), -200);
       await tester.tap(find.text('Start Safety Inspection'));
       await tester.pumpAndSettle();
 
