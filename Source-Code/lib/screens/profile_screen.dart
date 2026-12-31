@@ -155,12 +155,55 @@ class ProfileScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              if (onOpenHistory != null || onOpenSettings != null) ...[
-                const SizedBox(height: 20),
-                Text(
-                  'Preferences & Logs',
-                  style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              // 2. App Settings
+              Text(
+                'App Settings',
+                style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 10),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'Theme Mode',
+                        style: textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      SegmentedButton<ThemeMode>(
+                        segments: const [
+                          ButtonSegment(
+                            value: ThemeMode.system,
+                            icon: Icon(Icons.brightness_auto_rounded, size: 17),
+                            label: Text('System'),
+                          ),
+                          ButtonSegment(
+                            value: ThemeMode.light,
+                            icon: Icon(Icons.light_mode_rounded, size: 17),
+                            label: Text('Light'),
+                          ),
+                          ButtonSegment(
+                            value: ThemeMode.dark,
+                            icon: Icon(Icons.dark_mode_rounded, size: 17),
+                            label: Text('Dark'),
+                          ),
+                        ],
+                        selected: {controller.themeMode},
+                        onSelectionChanged: (selection) {
+                          controller.setThemeMode(selection.first);
+                        },
+                      ),
+                    ],
+                  ),
                 ),
+              ),
+              if (onOpenHistory != null ||
+                  onOpenReport != null ||
+                  onOpenSettings != null) ...[
                 const SizedBox(height: 10),
                 Card(
                   child: Column(
@@ -186,25 +229,58 @@ class ProfileScreen extends StatelessWidget {
                           onTap: onOpenReport,
                         ),
                       ],
-                      if (onOpenHistory != null && onOpenSettings != null)
+                      if (onOpenSettings != null) ...[
                         Divider(
                           height: 1,
                           color: colors.outlineVariant.withValues(alpha: 0.4),
                         ),
-                      if (onOpenSettings != null)
                         ListTile(
                           leading: Icon(Icons.tune_rounded, color: colors.primary),
                           title: const Text('Settings & Guide'),
-                          subtitle: const Text('Theme, safety tips & local data'),
+                          subtitle: const Text('Reset demo data & app info'),
                           trailing: const Icon(Icons.chevron_right_rounded),
                           onTap: onOpenSettings,
                         ),
+                      ],
                     ],
                   ),
                 ),
               ],
               const SizedBox(height: 20),
 
+              // 3. Help Section
+              Text(
+                'Help & Support',
+                style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 10),
+              Card(
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: Icon(Icons.help_outline_rounded, color: colors.primary),
+                      title: const Text('How CheckSafe Works'),
+                      subtitle: const Text(
+                        'Run workplace inspections, flag hazards, and track follow-up tasks offline.',
+                      ),
+                    ),
+                    Divider(
+                      height: 1,
+                      color: colors.outlineVariant.withValues(alpha: 0.4),
+                    ),
+                    ListTile(
+                      leading: Icon(Icons.verified_user_outlined, color: colors.primary),
+                      title: const Text('Privacy & Local Storage'),
+                      subtitle: const Text(
+                        'All checklists, logs, and profile details stay on your device.',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              // 4. Logout Option
               if (onSignOut != null)
                 OutlinedButton.icon(
                   onPressed: () {
@@ -215,7 +291,7 @@ class ProfileScreen extends StatelessWidget {
                   },
                   icon: Icon(Icons.logout_rounded, color: colors.error),
                   label: Text(
-                    'Sign Out',
+                    'Logout',
                     style: TextStyle(color: colors.error),
                   ),
                 ),

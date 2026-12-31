@@ -346,6 +346,9 @@ void main() {
       await tester.tap(find.descendant(of: navBar, matching: find.text('Profile')));
       await tester.pumpAndSettle();
       expect(find.text('Account Details'), findsOneWidget);
+      expect(find.text('App Settings'), findsOneWidget);
+      expect(find.text('Help & Support'), findsOneWidget);
+      expect(find.text('Logout'), findsOneWidget);
       expect(find.text('Inspection History'), findsOneWidget);
       expect(find.text('Settings & Guide'), findsOneWidget);
 
