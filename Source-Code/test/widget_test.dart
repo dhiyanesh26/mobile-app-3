@@ -269,6 +269,9 @@ void main() {
       await tester.tap(find.text('Emergency Guide'));
       await tester.pumpAndSettle();
       expect(find.text('Step-by-Step Instructions'), findsOneWidget);
+      expect(find.text('Evacuation & Assembly Points'), findsOneWidget);
+      expect(find.text('Primary Assembly Point — North Courtyard'), findsOneWidget);
+      expect(find.text('Exit Instructions'), findsOneWidget);
       expect(find.text('Fire Emergency'), findsOneWidget);
       expect(find.text('Raise the alarm'), findsOneWidget);
       await tester.scrollUntilVisible(find.text('Medical Emergency'), 250);

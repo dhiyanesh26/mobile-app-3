@@ -310,6 +310,10 @@ class _EmergencyGuideScreenState extends State<EmergencyGuideScreen> {
             style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 10),
+          if (_selectedFilter == 'All' || _selectedFilter == 'Evacuation') ...[
+            const _EvacuationAssemblyCard(),
+            const SizedBox(height: 14),
+          ],
           for (final protocol in visibleGuides) ...[
             _ProtocolCard(protocol: protocol),
             const SizedBox(height: 14),
@@ -561,6 +565,178 @@ class _StepTimelineRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _EvacuationAssemblyCard extends StatelessWidget {
+  const _EvacuationAssemblyCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    const accent = Color(0xFF0F766E);
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            color: accent.withValues(alpha: 0.12),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: accent,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Icon(
+                    Icons.place_rounded,
+                    color: Colors.white,
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Evacuation & Assembly Points',
+                        style: textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Where to exit and gather safely during an alarm',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _AssemblyInfoRow(
+                  icon: Icons.flag_rounded,
+                  title: 'Primary Assembly Point — North Courtyard',
+                  detail: '50m outside Main Entrance Gate A, clear of fire lanes.',
+                  color: accent,
+                ),
+                const SizedBox(height: 12),
+                _AssemblyInfoRow(
+                  icon: Icons.alt_route_rounded,
+                  title: 'Secondary Assembly Point — East Parking Lot',
+                  detail: 'Use if North Courtyard is blocked by smoke or wind.',
+                  color: AppTheme.secondaryAccent,
+                ),
+                const SizedBox(height: 14),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Exit Instructions',
+                        style: textTheme.labelLarge?.copyWith(
+                          color: accent,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        '• Follow green illuminated EXIT signs to the nearest stairwell.\n'
+                        '• Keep right on stairs so emergency responders can pass.\n'
+                        '• Never use elevators; assist visitors and colleagues.\n'
+                        '• Report to your Floor Safety Warden for headcount.',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                          height: 1.45,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AssemblyInfoRow extends StatelessWidget {
+  const _AssemblyInfoRow({
+    required this.icon,
+    required this.title,
+    required this.detail,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String title;
+  final String detail;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, size: 18, color: color),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                detail,
+                style: textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                  height: 1.35,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
