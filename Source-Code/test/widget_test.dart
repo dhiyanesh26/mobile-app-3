@@ -280,6 +280,20 @@ void main() {
       await tester.scrollUntilVisible(find.text('Complete headcount'), 250);
       expect(find.text('Evacuation'), findsWidgets);
       expect(find.text('Stop work immediately'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('View All Workplace Contacts'),
+        -250,
+      );
+      await tester.tap(find.text('View All Workplace Contacts'));
+      await tester.pumpAndSettle();
+      expect(find.text('Emergency Contacts'), findsOneWidget);
+      expect(find.text('Public Emergency Services'), findsOneWidget);
+      expect(find.text('Workplace Safety Contacts'), findsOneWidget);
+      expect(find.text('Site Safety Officer'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
       await tester.pageBack();
       await tester.pumpAndSettle();
 

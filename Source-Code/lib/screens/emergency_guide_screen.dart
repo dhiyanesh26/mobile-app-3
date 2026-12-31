@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'emergency_contacts_screen.dart';
 
 class EmergencyGuideScreen extends StatefulWidget {
   const EmergencyGuideScreen({super.key});
@@ -258,10 +259,22 @@ class _EmergencyGuideScreenState extends State<EmergencyGuideScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 10),
                   Text(
                     'Offline guide only — confirm your site-specific emergency desk number.',
                     style: textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const EmergencyContactsScreen(),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.contact_phone_rounded, size: 18),
+                    label: const Text('View All Workplace Contacts'),
                   ),
                 ],
               ),
