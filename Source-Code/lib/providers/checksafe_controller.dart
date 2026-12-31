@@ -219,7 +219,12 @@ class CheckSafeController extends ChangeNotifier {
     await _persist(() => _storage.saveChecklists(_checklists));
   }
 
-  Future<void> addItem(String checklistId, String title, {String note = ''}) async {
+  Future<void> addItem(
+    String checklistId,
+    String title, {
+    String note = '',
+    TaskPriority priority = TaskPriority.medium,
+  }) async {
     final trimmed = title.trim();
     if (trimmed.isEmpty) return;
 
@@ -228,6 +233,7 @@ class CheckSafeController extends ChangeNotifier {
         id: 'item-${DateTime.now().microsecondsSinceEpoch}',
         title: trimmed,
         note: note.trim(),
+        priority: priority,
       );
       return list.copyWith(
         items: [...list.items, newItem],
@@ -242,6 +248,7 @@ class CheckSafeController extends ChangeNotifier {
     String itemId,
     String title, {
     String note = '',
+    TaskPriority? priority,
   }) async {
     final trimmed = title.trim();
     if (trimmed.isEmpty) return;
@@ -249,7 +256,11 @@ class CheckSafeController extends ChangeNotifier {
     _updateChecklist(checklistId, (list) {
       final updatedItems = list.items.map((item) {
         if (item.id != itemId) return item;
-        return item.copyWith(title: trimmed, note: note.trim());
+        return item.copyWith(
+          title: trimmed,
+          note: note.trim(),
+          priority: priority,
+        );
       }).toList();
       return list.copyWith(items: updatedItems, lastUpdated: DateTime.now());
     });
@@ -360,6 +371,9 @@ class CheckSafeController extends ChangeNotifier {
             title: entry.value.title,
             note: entry.value.note,
             isFlagged: entry.value.isHighPriority,
+            priority: entry.value.isHighPriority
+                ? TaskPriority.high
+                : TaskPriority.medium,
           ),
         )
         .toList();
@@ -451,6 +465,9 @@ class CheckSafeController extends ChangeNotifier {
             title: entry.value.title,
             note: entry.value.note,
             isFlagged: entry.value.isHighPriority,
+            priority: entry.value.isHighPriority
+                ? TaskPriority.high
+                : TaskPriority.medium,
           ),
         )
         .toList();

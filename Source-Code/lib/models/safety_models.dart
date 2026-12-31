@@ -93,6 +93,25 @@ enum CheckFilter {
   needsAttention,
 }
 
+enum TaskPriority {
+  high,
+  medium,
+  low,
+}
+
+extension TaskPriorityX on TaskPriority {
+  String get label {
+    switch (this) {
+      case TaskPriority.high:
+        return 'High';
+      case TaskPriority.medium:
+        return 'Medium';
+      case TaskPriority.low:
+        return 'Low';
+    }
+  }
+}
+
 extension CheckFilterX on CheckFilter {
   String get label {
     switch (this) {
@@ -115,6 +134,7 @@ class CheckItem {
     this.note = '',
     this.isChecked = false,
     this.isFlagged = false,
+    this.priority = TaskPriority.medium,
   });
 
   final String id;
@@ -122,6 +142,7 @@ class CheckItem {
   final String note;
   final bool isChecked;
   final bool isFlagged;
+  final TaskPriority priority;
 
   CheckItem copyWith({
     String? id,
@@ -129,6 +150,7 @@ class CheckItem {
     String? note,
     bool? isChecked,
     bool? isFlagged,
+    TaskPriority? priority,
   }) {
     return CheckItem(
       id: id ?? this.id,
@@ -136,6 +158,7 @@ class CheckItem {
       note: note ?? this.note,
       isChecked: isChecked ?? this.isChecked,
       isFlagged: isFlagged ?? this.isFlagged,
+      priority: priority ?? this.priority,
     );
   }
 
@@ -145,15 +168,25 @@ class CheckItem {
         'note': note,
         'isChecked': isChecked,
         'isFlagged': isFlagged,
+        'priority': priority.name,
       };
 
-  factory CheckItem.fromJson(Map<String, dynamic> json) => CheckItem(
-        id: json['id'] as String,
-        title: json['title'] as String,
-        note: json['note'] as String? ?? '',
-        isChecked: json['isChecked'] as bool? ?? false,
-        isFlagged: json['isFlagged'] as bool? ?? false,
-      );
+  factory CheckItem.fromJson(Map<String, dynamic> json) {
+    final priorityName = json['priority'] as String? ?? TaskPriority.medium.name;
+    final priority = TaskPriority.values.firstWhere(
+      (p) => p.name == priorityName,
+      orElse: () => TaskPriority.medium,
+    );
+
+    return CheckItem(
+      id: json['id'] as String,
+      title: json['title'] as String,
+      note: json['note'] as String? ?? '',
+      isChecked: json['isChecked'] as bool? ?? false,
+      isFlagged: json['isFlagged'] as bool? ?? false,
+      priority: priority,
+    );
+  }
 }
 
 class SafetyChecklist {

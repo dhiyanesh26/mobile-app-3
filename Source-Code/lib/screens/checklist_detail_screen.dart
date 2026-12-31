@@ -19,13 +19,15 @@ class ChecklistDetailScreen extends StatelessWidget {
     CheckItem? existingItem,
   }) async {
     final isEditing = existingItem != null;
-    final result = await showDialog<({String title, String note})>(
+    final result =
+        await showDialog<({String title, String note, TaskPriority priority})>(
       context: context,
       builder: (context) => _TaskEditorDialog(
         dialogTitle: isEditing ? 'Edit safety task' : 'Add safety task',
         confirmLabel: isEditing ? 'Save' : 'Add',
         initialTitle: existingItem?.title ?? '',
         initialNote: existingItem?.note ?? '',
+        initialPriority: existingItem?.priority ?? TaskPriority.medium,
       ),
     );
 
@@ -37,12 +39,14 @@ class ChecklistDetailScreen extends StatelessWidget {
         existingItem.id,
         result.title,
         note: result.note,
+        priority: result.priority,
       );
     } else {
       await controller.addItem(
         checklistId,
         result.title,
         note: result.note,
+        priority: result.priority,
       );
     }
   }
@@ -313,6 +317,8 @@ class _CheckItemTile extends StatelessWidget {
                         style: textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
                       ),
                     ],
+                    const SizedBox(height: 6),
+                    _PriorityPill(priority: item.priority),
                   ],
                 ),
               ),
@@ -354,18 +360,51 @@ class _CheckItemTile extends StatelessWidget {
   }
 }
 
+class _PriorityPill extends StatelessWidget {
+  const _PriorityPill({required this.priority});
+
+  final TaskPriority priority;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = switch (priority) {
+      TaskPriority.high => AppTheme.criticalRed,
+      TaskPriority.medium => AppTheme.warningAmber,
+      TaskPriority.low => AppTheme.safeGreen,
+    };
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        '${priority.label} Priority',
+        style: TextStyle(
+          color: color,
+          fontSize: 10.5,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+}
+
 class _TaskEditorDialog extends StatefulWidget {
   const _TaskEditorDialog({
     required this.dialogTitle,
     required this.confirmLabel,
     required this.initialTitle,
     required this.initialNote,
+    required this.initialPriority,
   });
 
   final String dialogTitle;
   final String confirmLabel;
   final String initialTitle;
   final String initialNote;
+  final TaskPriority initialPriority;
 
   @override
   State<_TaskEditorDialog> createState() => _TaskEditorDialogState();
@@ -375,12 +414,14 @@ class _TaskEditorDialogState extends State<_TaskEditorDialog> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _titleController;
   late final TextEditingController _noteController;
+  late TaskPriority _priority;
 
   @override
   void initState() {
     super.initState();
     _titleController = TextEditingController(text: widget.initialTitle);
     _noteController = TextEditingController(text: widget.initialNote);
+    _priority = widget.initialPriority;
   }
 
   @override
@@ -415,6 +456,17 @@ class _TaskEditorDialogState extends State<_TaskEditorDialog> {
                 labelText: 'Follow-up note (optional)',
               ),
             ),
+            const SizedBox(height: 14),
+            SegmentedButton<TaskPriority>(
+              segments: const [
+                ButtonSegment(value: TaskPriority.high, label: Text('High')),
+                ButtonSegment(value: TaskPriority.medium, label: Text('Medium')),
+                ButtonSegment(value: TaskPriority.low, label: Text('Low')),
+              ],
+              selected: {_priority},
+              onSelectionChanged: (selection) =>
+                  setState(() => _priority = selection.first),
+            ),
           ],
         ),
       ),
@@ -429,6 +481,7 @@ class _TaskEditorDialogState extends State<_TaskEditorDialog> {
               Navigator.of(context).pop((
                 title: _titleController.text.trim(),
                 note: _noteController.text.trim(),
+                priority: _priority,
               ));
             }
           },

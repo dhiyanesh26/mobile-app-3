@@ -399,27 +399,33 @@ void main() {
       await tester.tap(find.text('Safety Follow-Up Tasks').first);
       await tester.pumpAndSettle();
 
-      // Add task
+      // Add task with High priority
       await tester.tap(find.text('Add task'));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.byType(TextFormField).first,
         'Inspect stairwell handrail',
       );
+      await tester.tap(find.text('High'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Add'));
       await tester.pumpAndSettle();
       expect(find.text('Inspect stairwell handrail'), findsOneWidget);
+      expect(find.text('High Priority'), findsWidgets);
 
-      // Edit task
+      // Edit task to Low priority
       await tester.tap(find.byTooltip('Edit task').last);
       await tester.pumpAndSettle();
       await tester.enterText(
         find.byType(TextFormField).first,
         'Tighten stairwell handrail',
       );
+      await tester.tap(find.text('Low'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(find.text('Tighten stairwell handrail'), findsOneWidget);
+      expect(find.text('Low Priority'), findsWidgets);
 
       // Delete task
       await tester.tap(find.byTooltip('Delete task').last);
